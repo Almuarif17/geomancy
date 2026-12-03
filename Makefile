@@ -30,6 +30,7 @@ test:
 	$(PY) engine/test_deep_read.py
 	$(PY) tools/test_shield.py
 	$(PY) engine/test_position_reading.py
+	$(PY) tools/test_overview.py
 	node web/engine.test.js
 
 read:
@@ -39,6 +40,9 @@ read:
 json:
 	$(PY) engine/export_reading.py --mothers "Carcer,Amissio,Caput Draconis,Populus" \
 	  --topic travel_journey --out reading.json
+
+overview:           ## offline smoke: mock unified overview for the golden fixture (no network, no keys)
+	$(PY) engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --print
 
 ocr:
 	@test -n "$(PDF)" || { echo "usage: make ocr PDF=/path/scan.pdf PAGE=172 LANG=frk+eng"; exit 1; }
@@ -72,4 +76,4 @@ triage:           ## propose a licence bucket + disposition for corpus/inbox/
 	python3 library/tools/triage.py
 
 full: build index types eval rules check   ## everything a release needs
-.PHONY: index types rules eval sync health triage full
+.PHONY: index types rules eval sync health triage full overview
