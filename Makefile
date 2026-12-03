@@ -44,6 +44,9 @@ json:
 overview:           ## offline smoke: mock unified overview for the golden fixture (no network, no keys)
 	$(PY) engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --print
 
+overview-audited:   ## offline smoke: mock AUDITED overview (ROOM 13 voice; citations auto-resolved)
+	$(PY) engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --mode audited --print
+
 ocr:
 	@test -n "$(PDF)" || { echo "usage: make ocr PDF=/path/scan.pdf PAGE=172 LANG=frk+eng"; exit 1; }
 	$(PY) scripts/ocr_pages.py $(PDF) $(PAGE) /tmp/ocr-out $(LANG) lat+eng 400
@@ -76,4 +79,4 @@ triage:           ## propose a licence bucket + disposition for corpus/inbox/
 	python3 library/tools/triage.py
 
 full: build index types eval rules check   ## everything a release needs
-.PHONY: index types rules eval sync health triage full overview
+.PHONY: index types rules eval sync health triage full overview overview-audited

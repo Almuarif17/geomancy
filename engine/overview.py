@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
-"""Unified AI overview synthesis for a geomancy cast.
+"""AI overview synthesis for a geomancy cast — two voices, one pipeline.
 
 Reads a grounding pack (the JSON produced by engine/export_reading.py — chart, court,
-houses, relations, trace, particulars, declared gaps), merges everything the pack says
-about ONE cast into a single 3-5 page overview, and writes it to
-library/overviews/<cast-id>.md (+ .json meta + index.json).
+houses, relations, trace, particulars, declared gaps) and writes ONE overview of the
+cast to library/overviews/<cast-id>.md (+ .json meta + index.json).
+
+Voices (--mode, decision recorded in docs/ROOM13-SPEC-AMENDMENT.md):
+  unified (default)  the fused reader's reading: no attribution, one coherent meaning,
+                     3-5 pages; gaps stated once and never filled.
+  audited            the ENGINE-SPEC ROOM 13 voice: every substantive claim cited
+                     inline as [ref:ID] to an identifier that exists in the pack,
+                     disagreements surfaced never averaged, gaps quoted verbatim,
+                     3-4 pages. After synthesis the pipeline extracts every citation,
+                     resolves it against the pack, reports unresolved ids in the meta
+                     and appends an automatic audit footer. An optional --angle
+                     (1 Verdict, 2 Books, 3 Doubt, 4 Story) re-focuses a regeneration.
 
 Design rules, mirroring docs/APP_ARCHITECTURE.md:
   * Python is the reference. Stdlib only — no new dependencies.
@@ -31,6 +41,8 @@ Explicit override: --provider X --base-url URL --model M [--api-key K].
 
 Usage:
     python3 engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --print
+    python3 engine/overview.py --reading data/fixtures/reading.golden.json \
+            --provider mock --mode audited --print
     python3 engine/overview.py --mothers "Carcer,Amissio,Caput Draconis,Populus" \
             --topic travel_journey --day Wednesday --hour 4 --out library/overviews
 """
@@ -51,29 +63,59 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_PATH = ROOT / "kb" / "overview_prompt.md"
 DEFAULT_OUT_DIR = ROOT / "library" / "overviews"
-PROMPT_VERSION = "overview-prompt-v1"
+PROMPT_VERSION = "overview-prompt-v2"
 
 SCHEMA_OVERVIEW_META = "overview-meta-1"
 SCHEMA_INDEX = "overview-index-1"
 
+MODES = ("unified", "audited")
 # Chunks are serialised JSON; budgets are characters (~4 chars per token).
 CHUNK_BUDGET = 24_000        # per map-pass chunk
 SINGLE_SHOT_BUDGET = 24_000  # total pack size below this -> one call, no map pass
-DEFAULT_WORDS = 2_200        # ~3-5 pages
+WORDS_BY_MODE = {"unified": 2_200, "audited": 1_800}  # ~3-5 pages / ~3-4 pages
+
+# ENGINE-SPEC ROOM 13 regeneration angles. The audited reading covers all four lenses
+# as sections; an angle re-focuses a regeneration (see docs/ROOM13-SPEC-AMENDMENT.md).
+ANGLES = {
+    1: ("Verdict", "Open with the verdict and its grounds; every later section exists "
+                    "to support or bound it."),
+    2: ("Books", "Open with the evidence trail: what the records and figures establish, "
+                 "in order of weight; the verdict follows the evidence."),
+    3: ("Doubt", "Open with what is contested and unattested; state the verdict last, "
+                 "bounded by its gaps."),
+    4: ("Story", "Open with the narrative of the cast — what is moving, toward what, "
+                 "in what order; citations remain mandatory throughout."),
+}
+
+# Audited-voice citations: [ref:ID] where ID must exist in the pack. Mirrored in
+# worker/overview.js; tools/test_overview.py proves the two agree.
+CITATION_RE = re.compile(r"\[ref:([A-Za-z0-9_.:\-]+)\]")
 
 
 # --------------------------------------------------------------------------- prompt
 
-def load_prompt():
-    """Return (system_prompt, map_instruction) from the canonical kb file."""
+def load_prompt(mode="unified"):
+    """Return (system_prompt, map_instruction) for a voice, from the canonical kb file."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    prefix = "AUDITED " if mode == "audited" else ""
     txt = PROMPT_PATH.read_text(encoding="utf-8")
     def block(name):
-        m = re.search(r"<!-- BEGIN " + name + r" -->(.*?)<!-- END " + name + r" -->",
+        m = re.search(r"<!-- BEGIN " + prefix + name + r" -->(.*?)<!-- END " + prefix + name + r" -->",
                       txt, re.S)
         if not m:
-            raise RuntimeError(f"prompt block {name!r} missing from {PROMPT_PATH}")
+            raise RuntimeError(f"prompt block {prefix + name!r} missing from {PROMPT_PATH}")
         return m.group(1).strip()
     return block("SYSTEM PROMPT"), block("MAP INSTRUCTION")
+
+
+def angle_line(angle):
+    """Optional ROOM-13 lens instruction for one regeneration (empty when none)."""
+    if not angle:
+        return ""
+    label, focus = ANGLES[int(angle)]
+    return (f"Angle lens {int(angle)} ({label}): {focus} Keep all five sections and "
+            "every hard rule; let this lens shape the opening and the emphasis.\n")
 
 
 # --------------------------------------------------------------------------- pack
@@ -268,21 +310,28 @@ def chat(provider, system, user, temperature=0.35, timeout=120, max_bytes=400_00
 
 # --------------------------------------------------------------------------- synthesis
 
-def synthesize(pack, provider, words=DEFAULT_WORDS, verbose=False):
+def synthesize(pack, provider, words=None, mode="unified", angle=None, verbose=False):
     """Return (markdown_text, model_name). Map-reduce when the pack is large."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    if words is None:
+        words = WORDS_BY_MODE[mode]
     if provider["name"] == "mock":
+        if mode == "audited":
+            return mock_overview_audited(pack, angle=angle), provider["model"]
         return mock_overview(pack), provider["model"]
 
-    system, map_instruction = load_prompt()
+    system, map_instruction = load_prompt(mode)
     topic = (pack.get("input") or {}).get("topic") or "unspecified"
+    lens = angle_line(angle)
     chunks = chunks_for(pack)
     total = sum(len(t) for _, t in chunks)
 
     if total <= SINGLE_SHOT_BUDGET:
         if verbose:
-            print(f"  single-pass synthesis ({total} chars of pack)", file=sys.stderr)
-        user = (f"Question/topic: {topic}\n"
-                f"Write the unified overview now, about {words} words.\n\n"
+            print(f"  single-pass synthesis ({total} chars of pack, mode={mode})", file=sys.stderr)
+        user = (f"Question/topic: {topic}\n" + lens +
+                f"Write the {mode} overview now, about {words} words.\n\n"
                 f"GROUNDING PACK:\n" +
                 "\n\n".join(f"### {name}\n{text}" for name, text in chunks))
         text = chat(provider, system, user, timeout=180, verbose=verbose)
@@ -298,8 +347,8 @@ def synthesize(pack, provider, words=DEFAULT_WORDS, verbose=False):
         digests.append(f"### {name}\n{d}")
     if verbose:
         print("  final synthesis pass ...", file=sys.stderr)
-    user = (f"Question/topic: {topic}\n"
-            f"Write the unified overview now, about {words} words (3-5 pages).\n\n"
+    user = (f"Question/topic: {topic}\n" + lens +
+            f"Write the {mode} overview now, about {words} words.\n\n"
             f"SECTION DIGESTS (all from one grounding pack):\n" + "\n\n".join(digests))
     text = chat(provider, system, user, timeout=240, verbose=verbose)
     return text, provider["model"]
@@ -350,6 +399,149 @@ def mock_overview(pack):
     return "\n".join(out)
 
 
+def mock_overview_audited(pack, angle=None):
+    """Deterministic extractive stand-in for the AUDITED voice (CI smoke only).
+
+    Cites only identifiers that exist in the pack, so the automatic citation audit
+    resolves 100% and the audit footer is deterministic. Not a reading; never indexed.
+    """
+    court = pack.get("court") or {}
+    verdict = pack.get("verdict") or {}
+    rel = pack.get("relations") or {}
+    cr = pack.get("cross_read") or {}
+    topic = (pack.get("input") or {}).get("topic") or "unspecified"
+    flags = pack.get("flags") or []
+    gaps = pack.get("gaps") or []
+    mothers = [str(m) for m in ((pack.get("input") or {}).get("mothers") or [])]
+
+    house_refs = ["house-%d" % n for n in range(1, 17) if ("house %d" % n) in cr][:4]
+    fig_refs = ["figure:%s" % m for m in mothers[:4]]
+    gap_slots = []
+    for g in gaps:
+        slot = str(g).split(":", 1)[0].strip()
+        if slot and slot not in gap_slots:
+            gap_slots.append(slot)
+        if len(gap_slots) >= 5:
+            break
+    flag_refs = ["flag:%d" % (i + 1) for i in range(len(flags))]
+
+    vbits = ["`%s` = %s [ref:verdict.%s]" % (f, verdict[f], f)
+             for f in ("headline", "mode", "does_it_perfect") if f in verdict]
+    cbits = []
+    if "judge" in court:
+        cbits.append("judge `%s` [ref:court.judge]" % court["judge"])
+    if "sentence" in court:
+        cbits.append("sentence `%s` [ref:court.sentence]" % court["sentence"])
+    if "perfection" in rel:
+        cbits.append("the relations layer records perfection under [ref:relations.perfection]")
+
+    out = [
+        "> **MOCK OUTPUT - pipeline smoke test, not a reading.**",
+        "> Generated by `--provider mock --mode audited`: no model was called. "
+        "Never index or ship this.",
+        "",
+        "# Audited overview (mock) - topic: %s%s"
+        % (topic, (" - angle: %s" % ANGLES[int(angle)][0]) if angle else ""),
+        "",
+        "## The Verdict",
+        "",
+        ("The judgement reports " + "; ".join(vbits + cbits) + ".")
+        if (vbits or cbits) else
+        "The pack reports no verdict or court fields for this cast (mock note).",
+        "",
+        "## The Evidence",
+        "",
+    ]
+    for ref in house_refs:
+        entry = json.dumps(cr[ref.replace("house-", "house ")], sort_keys=True,
+                           separators=(",", ":"), ensure_ascii=False)
+        out.append("- %s: %s [ref:%s]" % (ref, entry[:220], ref))
+    if fig_refs:
+        out.append("- Mothers consulted: " + ", ".join(fig_refs) + ".")
+    out += ["", "## Where the Readings Diverge", ""]
+    if flag_refs:
+        out.append("- %s [ref:%s]" % (_dump(flags, 300), flag_refs[0]))
+    else:
+        out.append("- The pack flags no divergence for this cast.")
+    out += ["", "## What Remains Unattested", ""]
+    if gap_slots:
+        for slot in gap_slots:
+            out.append("- [ref:gap:%s]" % slot)
+        out.append("- (The pack declares %d gap(s) in total; a real run quotes each "
+                   "by identifier.)" % len(gaps))
+    else:
+        out.append("- The pack declares no gaps (mock note: a real run synthesises them).")
+    out += ["", "## Record Index", ""]
+    index_refs = sorted(set(
+        ["verdict." + f for f in ("headline", "mode", "does_it_perfect") if f in verdict] +
+        (["court.judge"] if "judge" in court else []) +
+        (["court.sentence"] if "sentence" in court else []) +
+        (["relations.perfection"] if "perfection" in rel else []) +
+        house_refs + fig_refs + flag_refs + ["gap:" + s for s in gap_slots]))
+    for ref in index_refs:
+        out.append("- [ref:%s]" % ref)
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------- citations (audited voice)
+
+def extract_citations(markdown):
+    """Sorted unique [ref:ID] identifiers found in an audited overview."""
+    return sorted(set(CITATION_RE.findall(markdown)))
+
+
+def citation_exists(pack, ref):
+    """True when ref resolves to something that literally exists in the pack.
+
+    Grammar (mirrored in worker/overview.js resolveCitation):
+      house-N | court.FIELD | verdict.FIELD | relations.FIELD | trace.FIELD |
+      specifics.FIELD | input.FIELD | gap:SLOT | flag:N | figure:NAME | rec:ID
+    """
+    if ref.startswith("house-"):
+        m = re.match(r"house-(\d+)$", ref)
+        return bool(m) and ("house " + m.group(1)) in (pack.get("cross_read") or {})
+    if ref.startswith("gap:"):
+        slot = ref[4:]
+        return any(str(g).split(":", 1)[0].strip() == slot for g in (pack.get("gaps") or []))
+    if ref.startswith("flag:"):
+        try:
+            n = int(ref[5:])
+        except ValueError:
+            return False
+        return 1 <= n <= len(pack.get("flags") or [])
+    if ref.startswith("figure:"):
+        name = ref[7:].strip().lower()
+        return any(str(k).lower() == name for k in (pack.get("provenance_keys") or []))
+    if ref.startswith("rec:"):
+        recs = [str(r) for r in (pack.get("consulted_records") or [])]
+        return ref[4:] in recs
+    parts = ref.split(".")
+    if len(parts) >= 2 and parts[0] in ("court", "verdict", "relations", "trace",
+                                        "specifics", "input"):
+        node = pack.get(parts[0])
+        for p in parts[1:]:
+            if isinstance(node, dict) and p in node:
+                node = node[p]
+            else:
+                return False
+        return True
+    return False
+
+
+def audit_citations(pack, markdown):
+    """Return (citations, unresolved) for an audited overview."""
+    cites = extract_citations(markdown)
+    unresolved = [r for r in cites if not citation_exists(pack, r)]
+    return cites, unresolved
+
+
+def audit_footer(n_citations, unresolved):
+    """Automatic audit note appended to audited output. Mirrored in worker/overview.js."""
+    listing = (": " + ", ".join(sorted(unresolved))) if unresolved else ""
+    return ("\n\n---\n*Audit (automatic): %d citation(s) checked against the grounding "
+            "pack; %d unresolved%s.*\n" % (n_citations, len(unresolved), listing))
+
+
 # --------------------------------------------------------------------------- outputs
 
 def write_outputs(out_dir, cid, markdown, meta, write_index=True):
@@ -372,7 +564,7 @@ def write_outputs(out_dir, cid, markdown, meta, write_index=True):
                 idx = {"schema": SCHEMA_INDEX, "entries": {}}
         idx["entries"][cid] = {k: meta.get(k) for k in
                                ("generated_at", "provider", "model", "words",
-                                "pack_sha256", "prompt_version", "topic")}
+                                "pack_sha256", "prompt_version", "topic", "mode")}
         idx_path.write_text(json.dumps(idx, indent=1, ensure_ascii=False, sort_keys=True) + "\n",
                             encoding="utf-8")
     return md_path, json_path
@@ -397,8 +589,14 @@ def main(argv=None):
     prov.add_argument("--model", default=None)
     prov.add_argument("--api-key", default=None)
 
-    ap.add_argument("--words", type=int, default=DEFAULT_WORDS,
-                    help="target word count for the final overview (default %(default)s)")
+    ap.add_argument("--mode", default="unified", choices=list(MODES),
+                    help="voice: unified (fused reader's reading) or audited "
+                         "(ENGINE-SPEC ROOM 13: [ref:...] citations, disagreements surfaced)")
+    ap.add_argument("--angle", type=int, default=None, choices=[1, 2, 3, 4],
+                    help="audited voice only: regeneration lens "
+                         "(1 Verdict, 2 Books, 3 Doubt, 4 Story)")
+    ap.add_argument("--words", type=int, default=None,
+                    help="target word count (default: 2200 unified / 1800 audited)")
     ap.add_argument("--out", default=None,
                     help="markdown file path, or a directory (default: library/overviews "
                          "for real providers; mock prints only unless --out is given)")
@@ -426,18 +624,29 @@ def main(argv=None):
 
     cid = cast_id(pack)
     is_mock = provider["name"] == "mock"
+    if args.angle and args.mode != "audited":
+        ap.error("--angle applies to the audited voice only")
     if args.verbose:
-        print(f"cast_id={cid} provider={provider['name']} model={provider['model']}",
+        print(f"cast_id={cid} provider={provider['name']} model={provider['model']} "
+              f"mode={args.mode}" + (f" angle={args.angle}" if args.angle else ""),
               file=sys.stderr)
 
     t0 = time.time()
-    markdown, model = synthesize(pack, provider, words=args.words, verbose=args.verbose)
+    markdown, model = synthesize(pack, provider, words=args.words, mode=args.mode,
+                                 angle=args.angle, verbose=args.verbose)
     elapsed = time.time() - t0
+
+    citations, unresolved = [], []
+    if args.mode == "audited":
+        citations, unresolved = audit_citations(pack, markdown)
+        markdown += audit_footer(len(citations), unresolved)
 
     meta = {
         "schema": SCHEMA_OVERVIEW_META,
         "cast_id": cid,
         "topic": (pack.get("input") or {}).get("topic"),
+        "mode": args.mode,
+        "angle": args.angle if args.mode == "audited" else None,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "provider": provider["name"],
         "model": model,
@@ -446,6 +655,8 @@ def main(argv=None):
         "pack_sha256": pack_sha256(pack),
         "elapsed_seconds": round(elapsed, 1),
         "mock": is_mock,
+        "citations": citations,
+        "citations_unresolved": unresolved,
     }
 
     if args.do_print or (is_mock and not args.out):
@@ -466,7 +677,9 @@ def main(argv=None):
                   file=sys.stderr)
 
     if not args.do_print and not args.out:
-        print(json.dumps({"cast_id": cid, "words": meta["words"],
+        print(json.dumps({"cast_id": cid, "words": meta["words"], "mode": args.mode,
+                          "citations": len(citations),
+                          "citations_unresolved": len(unresolved),
                           "provider": provider["name"], "elapsed_seconds": meta["elapsed_seconds"]},
                          indent=1))
     return 0

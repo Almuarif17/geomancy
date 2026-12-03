@@ -2,21 +2,34 @@
  * geomancy-overview — Cloudflare Worker runtime mirror of engine/overview.py.
  *
  * Why this file is allowed to exist (same rule as web/engine.js): it is PROVEN
- * against the Python reference by tools/test_overview.py, which fails CI when the
- * embedded prompt drifts from kb/overview_prompt.md or when the cast-id
- * canonicalisation diverges from engine/overview.py.
+ * against the Python reference by tools/test_overview.py, which fails CI when an
+ * embedded prompt drifts from kb/overview_prompt.md, when the cast-id
+ * canonicalisation diverges from engine/overview.py, or when the citation grammar
+ * or audit footer drift.
+ *
+ * Two voices, one pipeline (docs/ROOM13-SPEC-AMENDMENT.md):
+ *   mode "unified" (default) - fused reader's reading, no attribution.
+ *   mode "audited"           - ENGINE-SPEC ROOM 13: every claim cited [ref:ID] to an
+ *                              identifier that exists in the pack; the worker extracts
+ *                              the citations, resolves them against the pack, reports
+ *                              unresolved ids in meta and appends an audit footer.
+ *                              Optional angle 1-4 (Verdict/Books/Doubt/Story) re-focuses
+ *                              a regeneration; quota is shared across modes and angles.
  *
  * Free-tier design (docs/COST.md):
  *   - Workers AI binding first: 10,000 neurons/day free, no card, no training on inputs.
  *   - Groq free tier as fallback (secret GROQ_API_KEY, ~1,000 req/day).
- *   - Every generated overview is cached in KV, so repeat reads cost zero AI calls.
- *   - Quotas enforced in KV: MAX_PER_CAST (default 2) and MAX_PER_WEEK (default 7).
+ *   - Every generated overview is cached in KV per (cast, mode), so repeat reads cost
+ *     zero AI calls.
+ *   - Quotas enforced in KV: MAX_PER_CAST (default 2) and MAX_PER_WEEK (default 7),
+ *     shared across modes.
  *
  * Routes:
  *   GET  /health
- *   GET  /index                     -> all cached overviews (id, topic, date, words)
- *   GET  /overview?cast=<hex>       -> cached overview or {found:false}
- *   POST /generate {pack, force?}   -> quota check, map-reduce synthesis, cache, return
+ *   GET  /index                     -> all cached overviews (id, mode, topic, date, words)
+ *   GET  /overview?cast=<hex>&mode= -> cached overview or {found:false}
+ *   POST /generate {pack, mode?, angle?, force?} -> quota check, map-reduce synthesis,
+ *          citation audit (audited mode), cache, return
  *
  * The app never sees an API key: everything lives in Worker secrets/bindings.
  */
@@ -76,10 +89,147 @@ digest only.
 `;
 /* END MAP INSTRUCTION */
 
+/* BEGIN AUDITED SYSTEM PROMPT */
+const AUDITED_SYSTEM_PROMPT = `
+You are the audited synthesis writer for a traditional geomancy application. You receive
+one grounding pack: the deterministic core's complete, verified output about a single
+cast — chart, court, houses, relations, trace, particulars — together with the pack's own
+provenance keys, flags and declared gaps. A separate voice writes a fused reading for
+general readers; you write the audited one.
+
+Your task: write ONE audited overview of the cast, three to four pages (about 1,400 to
+1,900 words), in which every substantive claim is traceable to an identifier that
+literally exists in the pack, and every disagreement the pack records is surfaced, never
+averaged.
+
+Hard rules:
+1. Use only what the grounding pack contains. Do not add rules, meanings, historical
+   facts or predictions that the pack does not state.
+2. Cite every substantive claim inline as [ref:ID], where ID is an identifier that
+   literally appears in the pack, from exactly these forms:
+     house-N          a cross-read house slot (N is 1..16)
+     court.FIELD      a court field (judge, right_witness, left_witness, sentence, ...)
+     verdict.FIELD    a verdict field (headline, mode, does_it_perfect, ...)
+     relations.FIELD  a relations field (motus, parentage, perfection, triplicities)
+     trace.FIELD      a trace field (via_puncti, projection_of_points, part_of_fortune)
+     specifics.FIELD  a particulars field (who, where, when, constitution, ...)
+     gap:SLOT         a declared gap (SLOT is the pack's gap path, e.g. who.age)
+     flag:N           a pack flag (N is 1-based)
+     figure:NAME      a provenance figure name from the pack
+     rec:ID           a corpus record id, only when the pack itself supplies one
+   Never invent an identifier. If a claim has no identifier in the pack, cut the claim.
+3. Surface disagreements. Where the pack records contested or conflicting readings —
+   flags, alternative verdicts, qualified perfections — present each reading with its
+   citation and state plainly that they diverge. Never average, blend or silently
+   prefer one reading over another.
+4. Declared gaps stay declared. Quote each gap by its [ref:gap:...] identifier and keep
+   the pack's own wording of what is missing. An unattested slot stays unattested; never
+   fill a silence, and never soften "not in the extracted source table".
+5. Flowing third-person prose in the sections below. No meta-commentary about your
+   process. The final section is a plain list of every [ref:ID] the reading cites.
+
+Sections, in this order, as level-two headings:
+## The Verdict
+The judgement and its grounds, every claim cited.
+## The Evidence
+The chart, court and house evidence behind the verdict, cited claim by claim.
+## Where the Readings Diverge
+Contested or conflicting inputs, each with its citation and the divergence stated — or
+one sentence saying the pack flags no divergence.
+## What Remains Unattested
+The pack's declared gaps, quoted by identifier, without apology and without filling.
+## Record Index
+A plain list of every identifier cited above, one per line.
+`;
+/* END AUDITED SYSTEM PROMPT */
+
+/* BEGIN AUDITED MAP INSTRUCTION */
+const AUDITED_MAP_INSTRUCTION = `
+Compress this section of a geomancy grounding pack into a digest of at most 400 words.
+Keep every claim, figure, house, relation, number, flag and declared gap, and keep the
+pack's own identifiers (house slots, field names, gap paths, figure names) verbatim so
+the final writer can cite them. Drop only formatting and redundancy. Add no
+interpretation, no connective tissue, no new facts. Output the digest only.
+`;
+/* END AUDITED MAP INSTRUCTION */
+
 const CHUNK_BUDGET = 24000;      // chars per map-pass chunk (~4 chars/token)
 const SINGLE_SHOT_BUDGET_DEFAULT = 24000;
-const DEFAULT_WORDS = 2200;      // ~3-5 pages
-const PROMPT_VERSION = "overview-prompt-v1";
+const MODES = ["unified", "audited"];
+const WORDS_BY_MODE = { unified: 2200, audited: 1800 };  // ~3-5 pages / ~3-4 pages
+const PROMPT_VERSION = "overview-prompt-v2";
+
+/* ENGINE-SPEC ROOM 13 regeneration angles — mirrors engine/overview.py ANGLES */
+const ANGLES = {
+  1: ["Verdict", "Open with the verdict and its grounds; every later section exists to support or bound it."],
+  2: ["Books", "Open with the evidence trail: what the records and figures establish, in order of weight; the verdict follows the evidence."],
+  3: ["Doubt", "Open with what is contested and unattested; state the verdict last, bounded by its gaps."],
+  4: ["Story", "Open with the narrative of the cast — what is moving, toward what, in what order; citations remain mandatory throughout."],
+};
+
+function angleLine(angle) {
+  if (!angle) return "";
+  const a = ANGLES[Number(angle)];
+  if (!a) return "";
+  return "Angle lens " + Number(angle) + " (" + a[0] + "): " + a[1] +
+    " Keep all five sections and every hard rule; let this lens shape the opening and the emphasis.\n";
+}
+
+/* ---------------- citations (audited voice): mirrors engine/overview.py ---------------- */
+
+const CITATION_RE = /\[ref:([A-Za-z0-9_.:\-]+)\]/g;
+
+function extractCitations(markdown) {
+  const set = new Set();
+  for (const m of String(markdown).matchAll(CITATION_RE)) set.add(m[1]);
+  return [...set].sort();
+}
+
+function resolveCitation(pack, ref) {
+  if (ref.startsWith("house-")) {
+    const m = /^house-(\d+)$/.exec(ref);
+    return !!m && Object.prototype.hasOwnProperty.call(pack.cross_read || {}, "house " + m[1]);
+  }
+  if (ref.startsWith("gap:")) {
+    const slot = ref.slice(4);
+    return (pack.gaps || []).some(g => String(g).split(":")[0].trim() === slot);
+  }
+  if (ref.startsWith("flag:")) {
+    const n = parseInt(ref.slice(5), 10);
+    return Number.isInteger(n) && n >= 1 && n <= (pack.flags || []).length;
+  }
+  if (ref.startsWith("figure:")) {
+    const name = ref.slice(7).trim().toLowerCase();
+    return (pack.provenance_keys || []).some(k => String(k).toLowerCase() === name);
+  }
+  if (ref.startsWith("rec:")) {
+    return (pack.consulted_records || []).map(String).includes(ref.slice(4));
+  }
+  const parts = ref.split(".");
+  if (parts.length >= 2 && ["court", "verdict", "relations", "trace", "specifics", "input"].includes(parts[0])) {
+    let node = pack[parts[0]];
+    for (const p of parts.slice(1)) {
+      if (node && typeof node === "object" && Object.prototype.hasOwnProperty.call(node, p)) node = node[p];
+      else return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function auditCitations(pack, markdown) {
+  const citations = extractCitations(markdown);
+  const unresolved = citations.filter(r => !resolveCitation(pack, r));
+  return { citations, unresolved };
+}
+
+/* Audit note appended to audited output — mirrors engine/overview.py audit_footer().
+   tools/test_overview.py proves the two produce identical strings. */
+function auditFooter(nCitations, unresolved) {
+  const listing = unresolved.length ? ": " + [...unresolved].sort().join(", ") : "";
+  return "\n\n---\n*Audit (automatic): " + nCitations + " citation(s) checked against the grounding pack; " +
+    unresolved.length + " unresolved" + listing + ".*\n";
+}
 
 /* ---------------- cast id: mirrors engine/overview.py cast_id() ---------------- */
 
@@ -204,28 +354,45 @@ async function callAI(env, system, user, timeoutMs) {
   throw new Error("no model available: enable the Workers AI binding or set the GROQ_API_KEY secret");
 }
 
-async function synthesize(env, pack) {
+function normalizeMode(m) {
+  return m === "audited" ? "audited" : "unified"; // anything else/absent = legacy default
+}
+
+/* KV key per (cast, mode). v1 stored unified overviews at the bare "o:<cid>" key,
+   which stays the unified key — no migration; audited gets its own suffixed key. */
+function ovKey(cid, mode) {
+  return mode === "audited" ? "o:" + cid + ":audited" : "o:" + cid;
+}
+
+async function synthesize(env, pack, mode, angle) {
+  mode = normalizeMode(mode);
   const topic = (pack.input && pack.input.topic) || "unspecified";
-  const words = Number(env.DEFAULT_WORDS || DEFAULT_WORDS);
+  const words = Number((mode === "audited" ? env.DEFAULT_WORDS_AUDITED : env.DEFAULT_WORDS) ||
+    WORDS_BY_MODE[mode]);
   const budget = Number(env.SINGLE_SHOT_BUDGET || SINGLE_SHOT_BUDGET_DEFAULT);
+  const system = mode === "audited" ? AUDITED_SYSTEM_PROMPT : SYSTEM_PROMPT;
+  const mapInstruction = mode === "audited" ? AUDITED_MAP_INSTRUCTION : MAP_INSTRUCTION;
+  const lens = mode === "audited" ? angleLine(angle) : "";
   const chunks = chunksFor(pack);
   const total = chunks.reduce((a, [, t]) => a + t.length, 0);
 
   if (total <= budget) {
-    const user = "Question/topic: " + topic + "\nWrite the unified overview now, about " + words +
+    const user = "Question/topic: " + topic + "\n" + lens +
+      "Write the " + mode + " overview now, about " + words +
       " words.\n\nGROUNDING PACK:\n" + chunks.map(([n, t]) => "### " + n + "\n" + t).join("\n\n");
-    const r = await callAI(env, SYSTEM_PROMPT, user, 180000);
+    const r = await callAI(env, system, user, 180000);
     return r;
   }
   const digests = [];
   for (const [name, text] of chunks) {
-    const r = await callAI(env, SYSTEM_PROMPT,
-      MAP_INSTRUCTION + "\n\nSECTION " + name + ":\n" + text, 120000);
+    const r = await callAI(env, system,
+      mapInstruction + "\n\nSECTION " + name + ":\n" + text, 120000);
     digests.push("### " + name + "\n" + r.text);
   }
-  const user = "Question/topic: " + topic + "\nWrite the unified overview now, about " + words +
-    " words (3-5 pages).\n\nSECTION DIGESTS (all from one grounding pack):\n" + digests.join("\n\n");
-  return await callAI(env, SYSTEM_PROMPT, user, 240000);
+  const user = "Question/topic: " + topic + "\n" + lens +
+    "Write the " + mode + " overview now, about " + words +
+    " words.\n\nSECTION DIGESTS (all from one grounding pack):\n" + digests.join("\n\n");
+  return await callAI(env, system, user, 240000);
 }
 
 /* ---------------- quotas (KV): MAX_PER_CAST per cast, MAX_PER_WEEK global ---------------- */
@@ -286,6 +453,7 @@ export default {
           ok: true,
           workers_ai: !!env.AI,
           groq_fallback: !!env.GROQ_API_KEY,
+          modes: MODES,
           limits: { max_per_cast: env.MAX_PER_CAST || 2, max_per_week: env.MAX_PER_WEEK || 7 },
           prompt_version: PROMPT_VERSION,
         });
@@ -298,7 +466,9 @@ export default {
           const v = await env.OVERVIEW_KV.get(k.name, { type: "json" });
           if (v && v.meta) {
             entries.push({
-              cast_id: v.meta.cast_id, topic: v.meta.topic, generated_at: v.meta.generated_at,
+              cast_id: v.meta.cast_id,
+              mode: v.meta.mode || (k.name.endsWith(":audited") ? "audited" : "unified"),
+              topic: v.meta.topic, generated_at: v.meta.generated_at,
               words: v.meta.words, model: v.meta.model, provider: v.meta.provider,
             });
           }
@@ -310,9 +480,10 @@ export default {
       if (url.pathname === "/overview" && request.method === "GET") {
         const cid = String(url.searchParams.get("cast") || "").toLowerCase();
         if (!/^[a-f0-9]{8,32}$/.test(cid)) return json({ error: "cast must be a hex id" }, 400);
-        const v = await env.OVERVIEW_KV.get("o:" + cid, { type: "json" });
-        if (!v) return json({ found: false, cast_id: cid });
-        return json({ found: true, cached: true, cast_id: cid, markdown: v.markdown, meta: v.meta });
+        const mode = normalizeMode(url.searchParams.get("mode"));
+        const v = await env.OVERVIEW_KV.get(ovKey(cid, mode), { type: "json" });
+        if (!v) return json({ found: false, cast_id: cid, mode });
+        return json({ found: true, cached: true, cast_id: cid, mode, markdown: v.markdown, meta: v.meta });
       }
 
       if (url.pathname === "/generate" && request.method === "POST") {
@@ -324,44 +495,67 @@ export default {
         }
         if (JSON.stringify(pack).length > 400000) return json({ error: "pack too large (max 400KB)" }, 413);
 
+        const mode = normalizeMode(body.mode);
+        let angle = null;
+        if (body.angle != null && body.angle !== "") {
+          angle = parseInt(body.angle, 10);
+          if (mode !== "audited" || !ANGLES[angle]) {
+            return json({ error: "angle must be 1-4 and applies to mode audited only" }, 400);
+          }
+        }
+
         const cid = await castId(pack);
 
         // Cache hit costs zero AI calls and does not touch quotas.
-        const cached = await env.OVERVIEW_KV.get("o:" + cid, { type: "json" });
+        const cached = await env.OVERVIEW_KV.get(ovKey(cid, mode), { type: "json" });
         if (cached && !body.force) {
-          return json({ found: true, cached: true, cast_id: cid, markdown: cached.markdown, meta: cached.meta });
+          return json({ found: true, cached: true, cast_id: cid, mode, markdown: cached.markdown, meta: cached.meta });
         }
 
+        // Quotas are shared across modes and angles: 2 per cast, 7 per week, total.
         const q = await quotas(env, cid);
         if (!q.ok) {
           return json({
             found: false, error: "limit_reached", reason: q.reason, used: q.used, max: q.max,
             message: q.reason === "weekly"
               ? "Weekly overview budget exhausted; resets Monday (UTC)."
-              : "This cast has already used its overview generations.",
+              : "This cast has already used its overview generations (any voice, any angle).",
           }, 429);
         }
 
         let result;
-        try { result = await synthesize(env, pack); }
+        try { result = await synthesize(env, pack, mode, angle); }
         catch (e) {
           return json({ found: false, error: "generation_failed", message: String((e && e.message) || e).slice(0, 300) }, 502);
+        }
+
+        let markdown = result.text;
+        let citations = [], unresolved = [];
+        if (mode === "audited") {
+          const audit = auditCitations(pack, markdown);
+          citations = audit.citations;
+          unresolved = audit.unresolved;
+          markdown += auditFooter(citations.length, unresolved);
         }
 
         const meta = {
           schema: "overview-meta-1",
           cast_id: cid,
           topic: (pack.input && pack.input.topic) || null,
+          mode,
+          angle: mode === "audited" ? angle : null,
           generated_at: new Date().toISOString(),
           provider: result.provider,
           model: result.model,
           prompt_version: PROMPT_VERSION,
-          words: result.text.split(/\s+/).length,
+          words: markdown.split(/\s+/).length,
           generated_by: "worker",
+          citations,
+          citations_unresolved: unresolved,
         };
-        await env.OVERVIEW_KV.put("o:" + cid, JSON.stringify({ markdown: result.text, meta }), { metadata: meta });
+        await env.OVERVIEW_KV.put(ovKey(cid, mode), JSON.stringify({ markdown, meta }), { metadata: meta });
         await bumpQuotas(env, cid);
-        return json({ found: true, cached: false, cast_id: cid, markdown: result.text, meta });
+        return json({ found: true, cached: false, cast_id: cid, mode, markdown, meta });
       }
 
       return json({

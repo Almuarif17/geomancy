@@ -37,10 +37,20 @@ on:
         required: false
         default: "auto"
         type: string
-      words:
-        description: "Target word count (3-5 pages ~ 2200)"
+      mode:
+        description: "unified | audited (audited = ROOM 13 voice: [ref:...] citations, disagreements surfaced)"
         required: false
-        default: "2200"
+        default: "unified"
+        type: string
+      angle:
+        description: "Audited voice only: 1 Verdict, 2 Books, 3 Doubt, 4 Story (empty = full reading)"
+        required: false
+        default: ""
+        type: string
+      words:
+        description: "Target word count (empty = per-mode default: 2200 unified / 1800 audited)"
+        required: false
+        default: ""
         type: string
 
   push:
@@ -68,10 +78,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Offline pipeline (mock provider — proves the whole path with no network)
+      - name: Offline pipeline (mock provider — proves both voices with no network)
         run: |
-          python3 engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --print > /dev/null
-      - name: Prompt sync + cast-id parity + chunk coverage
+          python3 engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --mode unified --print > /dev/null
+          python3 engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --mode audited --print > /dev/null
+      - name: Prompt sync + cast-id parity + citation parity + chunk coverage
         run: python3 tools/test_overview.py
 
   generate:
@@ -93,7 +104,7 @@ jobs:
           python engine/retrieve.py --build
           python library/tools/finalize_dataset.py
 
-      - name: Generate the unified overview
+      - name: Generate the overview
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -107,7 +118,9 @@ jobs:
             ${{ inputs.hour && format('--hour {0}', inputs.hour) || '' }} \
             ${{ inputs.night && '--night' || '' }} \
             --provider "${{ inputs.provider }}" \
-            --words "${{ inputs.words }}" \
+            --mode "${{ inputs.mode }}" \
+            ${{ inputs.angle && format('--angle {0}', inputs.angle) || '' }} \
+            ${{ inputs.words && format('--words {0}', inputs.words) || '' }} \
             --out library/overviews \
             --verbose
 
@@ -119,6 +132,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "overview unchanged - nothing to commit"
           else
-            git commit -m "overview: unified synthesis for ${{ inputs.topic }} cast (provider: ${{ inputs.provider }})"
+            git commit -m "overview: ${{ inputs.mode }} synthesis for ${{ inputs.topic }} cast (provider: ${{ inputs.provider }})"
             git push
           fi

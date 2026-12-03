@@ -1,6 +1,13 @@
 /**
- * app/overview-client.js — the OPTIONAL unified AI overview for the reader and the
- * phone app. One file, no dependencies, no build step.
+ * app/overview-client.js — the OPTIONAL AI overview for the reader and the phone
+ * app. One file, no dependencies, no build step.
+ *
+ * Two voices, one toggle (docs/ROOM13-SPEC-AMENDMENT.md):
+ *   - "unified" (default): one fused meaning, no attribution, gaps kept honest.
+ *   - "audited": the ENGINE-SPEC ROOM 13 voice — every claim cited [ref:…] to an
+ *     identifier in the pack, disagreements surfaced, citations auto-resolved by the
+ *     Worker and reported in the meta line.
+ * The chosen voice persists per device; each (cast, voice) pair is cached separately.
  *
  * Optional by design (this is the whole point of the file):
  *   - OFF by default. The toggle gates every network call; while it is off the
@@ -28,11 +35,13 @@
   var LS_ENABLED = "geomancy.overview.enabled";
   var LS_URL = "geomancy.overview.workerUrl";
   var LS_CACHE = "geomancy.overview.cache";
+  var LS_MODE = "geomancy.overview.mode"; // "unified" (default) | "audited"
   var CACHE_MAX = 8;
 
   var state = {
     enabled: false,
     url: "",
+    mode: "unified",
     packFn: null,
     manualPack: null,
     lastCid: null,
@@ -168,15 +177,27 @@
 
   /* ------------------------------- cache ------------------------------- */
 
-  function cacheGet(cid) {
+  /* Cache is keyed per (cast, mode). v1 stored entries under the bare cast id —
+     those were unified readings, so they are adopted (not discarded) on first read. */
+  function cacheKey(cid, mode) { return cid + ":" + (mode === "audited" ? "audited" : "unified"); }
+  function cacheGet(cid, mode) {
     if (!cid) return null;
     var c = lsGet(LS_CACHE, {});
-    return c[cid] || null;
+    var k = cacheKey(cid, mode);
+    if (c[k]) return c[k];
+    if (mode !== "audited" && c[cid]) {
+      c[k] = c[cid];
+      delete c[cid];
+      lsSet(LS_CACHE, c);
+      return c[k];
+    }
+    return null;
   }
-  function cachePut(cid, entry) {
+  function cachePut(cid, mode, entry) {
     if (!cid) return;
     var c = lsGet(LS_CACHE, {});
-    c[cid] = entry;
+    c[cacheKey(cid, mode)] = entry;
+    delete c[cid]; // retire any v1 entry for this cast
     var keys = Object.keys(c);
     if (keys.length > CACHE_MAX) {
       keys.sort(function (a, b) { return (c[a].ts || 0) - (c[b].ts || 0); });
@@ -239,6 +260,10 @@
     ".go-row{margin-bottom:10px}",
     ".go-switch{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600}",
     ".go-switch input{width:17px;height:17px;accent-color:#c98a4b;cursor:pointer}",
+    ".go-modes{display:flex;gap:16px;align-items:center;font-size:12.5px;color:#d8c9ae;flex-wrap:wrap}",
+    ".go-modes label{display:flex;gap:6px;align-items:center;cursor:pointer}",
+    ".go-modes input{accent-color:#c98a4b;cursor:pointer}",
+    "#go-modehint{color:#8d7f6a;font-size:11px;line-height:1.45;margin:-4px 0 10px}",
     "#go-url{width:100%;box-sizing:border-box;background:#141210;color:#e8ddca;border:1px solid #3d3428;",
     "border-radius:8px;padding:8px 10px;font-size:12px}",
     ".go-btn{background:#2b251d;color:#e8ddca;border:1px solid #4a3f33;border-radius:8px;",
@@ -288,6 +313,11 @@
       '<div id="go-body">' +
       '<label class="go-row go-switch"><input type="checkbox" id="go-enabled">' +
       "<span>Enable AI overview</span></label>" +
+      '<div class="go-row go-modes" id="go-modesrow" hidden>' +
+      '<label><input type="radio" name="go-mode" value="unified"> Unified reading</label>' +
+      '<label><input type="radio" name="go-mode" value="audited"> Audited reading (cited)</label>' +
+      "</div>" +
+      '<div id="go-modehint" hidden></div>' +
       '<div class="go-row" id="go-urlrow"><input id="go-url" placeholder="Worker URL — https://….workers.dev" spellcheck="false"> ' +
       '<button class="go-btn" id="go-save">Save</button></div>' +
       '<div class="go-row"><span id="go-packstate">No cast loaded.</span>' +
@@ -301,10 +331,11 @@
       '<button class="go-btn primary" id="go-gen">Generate overview</button>' +
       '<button class="go-btn" id="go-regen">Regenerate</button></div>' +
       '<div id="go-out" hidden></div>' +
-      '<div id="go-notice">AI synthesis of the audited reading — optional, and never part of the ' +
-      "source-cited output. Nothing is sent until you tap Generate. Results are cached on this device " +
-      "and then re-read for free. Each cast can be generated at most twice; the service also keeps a " +
-      "small weekly budget.</div>" +
+      '<div id="go-notice">AI synthesis of the computed reading — optional, never part of the ' +
+      "source-cited output. Pick a voice: Unified fuses everything into one meaning; Audited cites " +
+      "every claim to the pack and surfaces disagreements. Nothing is sent until you tap Generate. " +
+      "Results are cached on this device and then re-read for free. Each cast can be generated at " +
+      "most twice across both voices; the service also keeps a small weekly budget.</div>" +
       "</div>";
     document.body.appendChild(panel);
 
@@ -349,7 +380,18 @@
     });
     $("go-gen").addEventListener("click", function () { generate(false); });
     $("go-regen").addEventListener("click", function () {
-      if (confirm("Regenerating spends one of this cast's two generations. Continue?")) generate(true);
+      if (confirm("Regenerating spends one of this cast's two generations (shared across both voices). Continue?")) generate(true);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="go-mode"]'), function (r) {
+      r.addEventListener("change", function () {
+        if (!r.checked) return;
+        state.mode = r.value === "audited" ? "audited" : "unified";
+        lsSet(LS_MODE, state.mode);
+        paintMode();
+        hideOutput();
+        setStatus("");
+        if (state.enabled) refresh();
+      });
     });
   }
 
@@ -360,6 +402,22 @@
     pill.textContent = state.enabled ? "◈ Overview" : "AI overview · off";
     var cb = $("go-enabled");
     if (cb) cb.checked = state.enabled;
+    var mr = $("go-modesrow"), mh = $("go-modehint");
+    if (mr) mr.hidden = !state.enabled;
+    if (mh) mh.hidden = !state.enabled;
+    paintMode();
+  }
+
+  function paintMode() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="go-mode"]'), function (r) {
+      r.checked = r.value === state.mode;
+    });
+    var hint = $("go-modehint");
+    if (hint) {
+      hint.textContent = state.mode === "audited"
+        ? "Audited: every claim cited to the pack, disagreements surfaced, citations auto-checked by the service."
+        : "Unified: one fused meaning, no citations — declared gaps kept honest.";
+    }
   }
 
   function togglePanel() {
@@ -398,8 +456,14 @@
     var m = document.createElement("div");
     m.id = "go-meta";
     m.textContent = "cast " + (c.cast_id || "?") +
+      (meta.mode ? " · " + meta.mode : "") +
       (meta.generated_at ? " · " + meta.generated_at.replace("T", " ").slice(0, 16) + " UTC" : "") +
       (meta.words ? " · " + meta.words + " words" : "") +
+      (meta.citations
+        ? " · " + meta.citations.length + " cited" +
+          (meta.citations_unresolved && meta.citations_unresolved.length
+            ? " (" + meta.citations_unresolved.length + " unresolved)" : "")
+        : "") +
       (c.cached ? " · cached" : "");
     out.appendChild(m);
     $("go-actions").hidden = false;
@@ -428,7 +492,8 @@
       ((pack.input && pack.input.topic) ? " · topic: " + pack.input.topic : "") + ".";
     castId(pack).then(function (cid) {
       state.lastCid = cid;
-      var local = cacheGet(cid);
+      var mode = state.mode;
+      var local = cacheGet(cid, mode);
       if (local) { renderCast({ cast_id: cid, markdown: local.markdown, meta: local.meta, cached: true }); }
       if (!cid) {
         // no crypto.subtle (non-secure context): server computes the id on generate
@@ -439,12 +504,12 @@
         return;
       }
       // free cache lookup on the Worker (no quota, no model call)
-      setStatus("Checking for a stored overview…");
-      api("/overview?cast=" + encodeURIComponent(cid)).then(function (r) {
-        if (!state.enabled) return; // toggled off mid-flight
+      setStatus("Checking for a stored " + mode + " overview…");
+      api("/overview?cast=" + encodeURIComponent(cid) + "&mode=" + mode).then(function (r) {
+        if (!state.enabled || state.mode !== mode) return; // toggled off / voice switched mid-flight
         if (r.status === 200 && r.body && r.body.found) {
           var entry = { markdown: r.body.markdown, meta: r.body.meta, ts: Date.now() };
-          cachePut(cid, entry);
+          cachePut(cid, r.body.mode || mode, entry);
           renderCast({ cast_id: cid, markdown: entry.markdown, meta: entry.meta, cached: true });
           setStatus("");
         } else if (!local) {
@@ -452,7 +517,7 @@
           $("go-gen").hidden = false;
           $("go-regen").hidden = true;
           setStatus(r.status === 404 || (r.body && r.body.found === false)
-            ? "No overview stored for this cast yet. Generate one (spends quota, at most twice per cast)."
+            ? "No " + mode + " overview stored for this cast yet. Generate one (spends quota — at most twice per cast across both voices)."
             : "Could not check the service: " + ((r.body && r.body.message) || r.body.error || "HTTP " + r.status), true);
         }
       });
@@ -464,6 +529,7 @@
     if (!state.url) { setStatus("Set the Worker URL first.", true); return; }
     var pack = currentPack();
     if (!packOk(pack)) { setStatus("No cast to generate from — load a pack first.", true); return; }
+    var reqMode = state.mode;
     setStatus(force ? "Regenerating — this spends one of the cast's two generations…"
                     : "Generating — the model may take up to a minute…");
     $("go-gen").disabled = true;
@@ -471,17 +537,22 @@
     api("/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pack: pack, force: !!force }),
+      body: JSON.stringify({ pack: pack, mode: reqMode, force: !!force }),
     }).then(function (r) {
       $("go-gen").disabled = false;
       $("go-regen").disabled = false;
       if (!state.enabled) return;
       var b = r.body || {};
       if (r.status === 200 && b.found) {
+        var wmode = b.mode || (b.meta && b.meta.mode) || "unified";
         var entry = { markdown: b.markdown, meta: b.meta, ts: Date.now() };
-        cachePut(b.cast_id, entry);
+        cachePut(b.cast_id, wmode, entry);
         renderCast({ cast_id: b.cast_id, markdown: b.markdown, meta: b.meta, cached: false });
-        setStatus("");
+        if (reqMode === "audited" && wmode === "unified" && !b.mode && !(b.meta && b.meta.mode)) {
+          setStatus("Note: this Worker returned a unified reading — redeploy worker/overview.js to enable the audited voice.", true);
+        } else {
+          setStatus("");
+        }
         return;
       }
       if (r.status === 429) {
@@ -502,6 +573,11 @@
     state.surface = opts.surface || "app";
     state.enabled = lsGet(LS_ENABLED, false) === true; // OFF unless explicitly enabled
     state.url = lsGet(LS_URL, "") || "";
+    state.mode = lsGet(LS_MODE, "unified") === "audited" ? "audited" : "unified";
+    if (opts.mode === "audited" || opts.mode === "unified") {
+      state.mode = opts.mode;
+      lsSet(LS_MODE, state.mode);
+    }
     if (opts.pack) state.packFn = opts.pack;
 
     buildDom();
@@ -522,6 +598,14 @@
       paintPill();
     },
     isEnabled: function () { return state.enabled; },
+    getMode: function () { return state.mode; },
+    setMode: function (m) {
+      state.mode = m === "audited" ? "audited" : "unified";
+      lsSet(LS_MODE, state.mode);
+      paintMode();
+      hideOutput();
+      if (state.enabled && state.inited) refresh();
+    },
     setWorkerUrl: function (u) {
       state.url = String(u || "").trim();
       lsSet(LS_URL, state.url);
