@@ -135,11 +135,11 @@
     },
     {
      "path": "library/dataset/manifest.json",
-     "bytes": 3997,
-     "sha256": "bfe18903ce8efe7c"
+     "bytes": 4041,
+     "sha256": "4f827a115aa383a0"
     }
    ],
-   "bytes": 362736
+   "bytes": 362780
   }
  }
 }

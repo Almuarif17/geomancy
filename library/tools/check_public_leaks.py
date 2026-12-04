@@ -16,8 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FORBIDDEN = [
     ("nigeria phone", re.compile(r"(?<!\d)\+?2(?:34|80|70|80|90)[\s-]?[7-9]\d{9}(?!\d)")),
     ("generic phone", re.compile(r"(?<![\d.])\+\d{2,3}[\s-]?\d{6,12}(?![\d.])")),
-    # an email address means a person; git@github.com is an SSH remote, so it is masked out first
-    ("email", re.compile(r"\b[A-Za-z0-9._%+-]{2,}@(?!users\.noreply|example\.|noreply@)\[masked\]|[A-Za-z0-9._%+-]{2,}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+    # Personal email is identifying. Pseudonymous GitHub noreply identities and example domains are safe.
+    ("email", re.compile(r"\b(?!noreply@)[A-Za-z0-9._%+-]{2,}@(?!users\.noreply\.|example\.)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("github token", re.compile(r"\b(gh[pousr]_[A-Za-z0-9]{16,}|gho_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,})\b")),
     ("aws / slack / google", re.compile(r"\b(AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_\-]{20,})\b")),
     ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
