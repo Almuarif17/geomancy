@@ -311,8 +311,8 @@ def build_packet(mothers: Any, selected_position: Any, *, topic: str | None = No
         alternate = {"Puer": canonical["Puella"], "Puella": canonical["Puer"]}
         naming_ids = [f"naming:{name}:calatarama" for name in ("Puer", "Puella") if book.lookup(f"naming:{name}:calatarama")]
         pattern_convention = {"status": "documented_naming_conflict",
-                              "canonical_convention": {"name": "Britannica plate / Golden Dawn", "patterns": canonical},
-                              "alternate_convention": {"name": "Digital Ambler binary table / Skinner line", "patterns": alternate},
+                              "canonical_convention": {"name": "Digital Ambler binary table / Skinner line", "patterns": canonical},
+                              "alternate_convention": {"name": "Britannica plate / Golden Dawn", "patterns": alternate},
                               "note": "This reading uses the canonical pattern labels; the alternate convention swaps only the Puer and Puella names, not the arithmetic. Verify the tradition you follow.",
                               "evidence_ids": naming_ids}
         sections.append({"key": "pattern_convention", "kind": "editorial_gloss",
