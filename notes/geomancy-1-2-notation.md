@@ -3,6 +3,10 @@
 **Key (the chart's own rule):** one dot = **1** (odd, "active"), a pair of dots = **2** (even, "passive").
 Rows are read **top → bottom**. In the drawings below `•` = single dot, `: :` = pair.
 
+> This page transcribes one reference image as drawn. Its Puer/Puella labels use the opposite naming
+> convention from the engine: the engine uses Puer = 1-1-2-1 and Puella = 1-2-1-1; this image labels
+> those same two patterns in reverse. The dots and arithmetic are unchanged.
+
 ## Row 1 — the four Mothers
 
 ```
@@ -88,8 +92,9 @@ drawing artifact, not a different rule.
 
 ## Notes on the source image
 
-1. **Puella** is drawn with 5 dots (1-1-2-1). Standard geomancy gives Puella 1-2-2-1 (6 dots),
-   which would make it the exact mirror of Puer. Everything else in the chart is standard, so this
-   looks like an error in the diagram rather than a variant tradition.
+1. In this image, **Puella** is drawn with 5 dots (1-1-2-1) and **Puer** with 5 dots (1-2-1-1).
+   The engine follows the alternate, now-selected naming convention recorded in `kb/figures.yaml`:
+   Puer = 1-1-2-1 and Puella = 1-2-1-1. Treat the image labels as a transcription, not as the
+   engine's naming authority.
 2. Because 14 of the 16 figures are palindromes, "top → bottom" vs "bottom → top" only matters for
    Fortuna Major/Minor and Puella/Puer.

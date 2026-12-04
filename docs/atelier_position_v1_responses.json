@@ -22,7 +22,9 @@
         "topic": "marriage",
         "focus_house": 7,
         "label": "marriage or partnership",
-        "candidates": []
+        "candidates": [],
+        "answer_goal": "general",
+        "answer_goal_candidates": []
       },
       "related_position": null,
       "pattern_convention": null,
@@ -203,8 +205,8 @@
         "cited_voice_ids": 21
       },
       "revisions": {
-        "engine_revision": "1b4070086558da71",
-        "dataset_revision": "81c0b8439cc16989"
+        "engine_revision": "0f7bb47c06371024",
+        "dataset_revision": "05a91e2189a259e7"
       },
       "model_called": false
     }
@@ -232,7 +234,9 @@
         "topic": "wealth_money",
         "focus_house": 2,
         "label": "personal money and resources",
-        "candidates": []
+        "candidates": [],
+        "answer_goal": "general",
+        "answer_goal_candidates": []
       },
       "related_position": {
         "id": 2,
@@ -437,8 +441,8 @@
         "cited_voice_ids": 21
       },
       "revisions": {
-        "engine_revision": "1b4070086558da71",
-        "dataset_revision": "81c0b8439cc16989"
+        "engine_revision": "0f7bb47c06371024",
+        "dataset_revision": "05a91e2189a259e7"
       },
       "model_called": false
     }
@@ -466,7 +470,9 @@
         "topic": "marriage",
         "focus_house": 7,
         "label": "marriage or partnership",
-        "candidates": []
+        "candidates": [],
+        "answer_goal": "general",
+        "answer_goal_candidates": []
       },
       "related_position": {
         "id": 7,
@@ -658,8 +664,8 @@
         "cited_voice_ids": 21
       },
       "revisions": {
-        "engine_revision": "1b4070086558da71",
-        "dataset_revision": "81c0b8439cc16989"
+        "engine_revision": "0f7bb47c06371024",
+        "dataset_revision": "05a91e2189a259e7"
       },
       "model_called": false
     }
@@ -687,7 +693,9 @@
         "topic": null,
         "focus_house": null,
         "label": "general reading",
-        "candidates": []
+        "candidates": [],
+        "answer_goal": "general",
+        "answer_goal_candidates": []
       },
       "related_position": null,
       "pattern_convention": null,
@@ -855,8 +863,8 @@
         "cited_voice_ids": 224
       },
       "revisions": {
-        "engine_revision": "1b4070086558da71",
-        "dataset_revision": "81c0b8439cc16989"
+        "engine_revision": "0f7bb47c06371024",
+        "dataset_revision": "05a91e2189a259e7"
       },
       "model_called": false
     }
@@ -896,7 +904,11 @@
             "focus_house": 4
           }
         ],
-        "notice": "More than one supported focus may fit. Choose one, or continue with a general reading."
+        "answer_goal": "decision",
+        "answer_goal_candidates": [
+          "decision"
+        ],
+        "notice": "More than one supported topic may fit. Choose one, or continue generally; the chart will not be recast."
       },
       "related_position": null,
       "pattern_convention": null,
@@ -943,7 +955,7 @@
         {
           "key": "clarification",
           "kind": "editorial_gloss",
-          "text": "More than one supported focus may fit. Choose one, or continue with a general reading.",
+          "text": "More than one supported topic may fit. Choose one, or continue generally; the chart will not be recast.",
           "evidence_ids": []
         }
       ],
@@ -1083,8 +1095,8 @@
         "cited_voice_ids": 224
       },
       "revisions": {
-        "engine_revision": "1b4070086558da71",
-        "dataset_revision": "81c0b8439cc16989"
+        "engine_revision": "0f7bb47c06371024",
+        "dataset_revision": "05a91e2189a259e7"
       },
       "model_called": false
     }
@@ -1102,8 +1114,8 @@
         "figure": "Puer",
         "pattern": [
           1,
-          2,
           1,
+          2,
           1
         ]
       },
@@ -1112,29 +1124,14 @@
         "topic": null,
         "focus_house": null,
         "label": "general reading",
-        "candidates": []
+        "candidates": [],
+        "answer_goal": "general",
+        "answer_goal_candidates": []
       },
       "related_position": null,
       "pattern_convention": {
         "status": "documented_naming_conflict",
         "canonical_convention": {
-          "name": "Britannica plate / Golden Dawn",
-          "patterns": {
-            "Puer": [
-              1,
-              2,
-              1,
-              1
-            ],
-            "Puella": [
-              1,
-              1,
-              2,
-              1
-            ]
-          }
-        },
-        "alternate_convention": {
           "name": "Digital Ambler binary table / Skinner line",
           "patterns": {
             "Puer": [
@@ -1151,6 +1148,23 @@
             ]
           }
         },
+        "alternate_convention": {
+          "name": "Britannica plate / Golden Dawn",
+          "patterns": {
+            "Puer": [
+              1,
+              2,
+              1,
+              1
+            ],
+            "Puella": [
+              1,
+              1,
+              2,
+              1
+            ]
+          }
+        },
         "note": "This reading uses the canonical pattern labels; the alternate convention swaps only the Puer and Puella names, not the arithmetic. Verify the tradition you follow.",
         "evidence_ids": [
           "naming:Puer:calatarama",
@@ -1161,7 +1175,7 @@
         {
           "key": "figure_alone",
           "kind": "calculation",
-          "text": "Puer is the canonical name for the pattern [1, 2, 1, 1] in this chart convention.",
+          "text": "Puer is the canonical name for the pattern [1, 1, 2, 1] in this chart convention.",
           "evidence_ids": []
         },
         {
@@ -1404,11 +1418,11 @@
       "audit_status": {
         "ok": true,
         "claims": 27,
-        "cited_voice_ids": 254
+        "cited_voice_ids": 255
       },
       "revisions": {
-        "engine_revision": "1b4070086558da71",
-        "dataset_revision": "81c0b8439cc16989"
+        "engine_revision": "0f7bb47c06371024",
+        "dataset_revision": "05a91e2189a259e7"
       },
       "model_called": false
     }

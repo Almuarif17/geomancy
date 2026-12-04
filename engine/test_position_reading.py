@@ -34,7 +34,7 @@ for (const path of ['app/engine.js','web/engine.js']) {
  const E=require('./'+path); const c=E.cast(fixture.mothers);
  if (JSON.stringify(c.names)!==JSON.stringify(fixture.expected_figures)) throw Error(path+' figure mismatch');
  if (JSON.stringify(c.houses)!==JSON.stringify(fixture.expected_patterns)) throw Error(path+' pattern mismatch');
- for (const [name,pattern] of Object.entries({Puer:[1,2,1,1],Puella:[1,1,2,1]})) {
+ for (const [name,pattern] of Object.entries({Puer:[1,1,2,1],Puella:[1,2,1,1]})) {
   const one=E.cast([name,name,name,name]);
   if (JSON.stringify(one.mothers[0])!==JSON.stringify(pattern) || one.names[0]!==name) throw Error(path+' '+name+' canonical mapping mismatch');
  }
@@ -43,7 +43,7 @@ for (const path of ['app/engine.js','web/engine.js']) {
                        cwd=ROOT, check=True, capture_output=True, text=True)
 
     def test_explicit_figures_canonical_puer_puella_convention_matches_shield(self):
-        expected = {"Puer": [1, 2, 1, 1], "Puella": [1, 1, 2, 1]}
+        expected = {"Puer": [1, 1, 2, 1], "Puella": [1, 2, 1, 1]}
         self.assertEqual({n: PR.D.FIG[n]["pattern"] for n in expected}, expected)
         self.assertEqual({n: __import__("tools.shield", fromlist=["FIGURES"]).FIGURES[n] for n in expected}, expected)
         self.assertEqual(PR.D.fig(expected["Puer"]), "Puer")
