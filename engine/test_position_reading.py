@@ -113,6 +113,37 @@ for (const path of ['app/engine.js','web/engine.js']) {
         self.assertEqual(explicit["topic"], "wealth_money")
         self.assertEqual(explicit["focus_house"], 2)
 
+    def test_intent_keeps_topic_separate_from_answer_shape_and_preserves_uncertainty(self):
+        # Same domain, different answer shape: routing should describe the ask, not answer it.
+        timing = PR.route_question("When should I move house?")
+        self.assertEqual(timing["state"], "suggested")
+        self.assertEqual(timing["suggestion"]["topic"], "property_land")
+        self.assertEqual(timing["answer_goal"], "timing")
+        self.assertIsNone(timing["topic"])
+        self.assertIsNone(timing["focus_house"])
+
+        decision = PR.route_question("Should I accept the job?")
+        self.assertEqual(decision["suggestion"]["topic"], "job_livelihood")
+        self.assertEqual(decision["answer_goal"], "decision")
+
+        # A question touching two topics remains unresolved even if one wording is more specific.
+        mixed = PR.route_question("Should I combine our savings with my partner?")
+        self.assertEqual(mixed["state"], "needs_confirmation")
+        self.assertIsNone(mixed["topic"])
+        self.assertIsNone(mixed["focus_house"])
+        self.assertEqual({c["topic"] for c in mixed["candidates"]}, {"wealth_money", "marriage"})
+
+        explicit = PR.route_question("When should I move house?", "wealth_money")
+        self.assertEqual(explicit["topic"], "wealth_money")
+        self.assertEqual(explicit["focus_house"], 2)
+        self.assertEqual(explicit["answer_goal"], "timing")
+
+        negative_fact = PR.route_question("I have no money for rent")
+        self.assertEqual(negative_fact["suggestion"]["topic"], "wealth_money")
+        multi_part = PR.route_question("Should I accept the job? When should I move house?")
+        self.assertEqual(multi_part["answer_goal"], "needs_clarification")
+        self.assertEqual(set(multi_part["answer_goal_candidates"]), {"decision", "timing"})
+
     def test_ambiguity_keeps_general_reading_available(self):
         reading = PR.render_position(MOTHERS, 7, question="Should I accept the job or move house?")
         self.assertEqual(reading["status"], "needs_confirmation")
@@ -167,6 +198,8 @@ for (const path of ['app/engine.js','web/engine.js']) {
         for item in captured:
             with self.subTest(example=item["name"]):
                 jsonschema.validate(item["response"], schema)
+        routed = PR.render_position(MOTHERS, 7, question="When should I move house?")
+        jsonschema.validate(routed, schema)
 
     def test_source_audit_smoke_and_known_folio_records(self):
         from app import server
