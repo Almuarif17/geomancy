@@ -1589,5 +1589,8 @@ async function boot() {
 }
 boot();
 </script>
+<!-- optional unified AI overview — OFF by default, nothing is sent unless the user enables it: app/overview-client.js -->
+<script src="overview-client.js"></script>
+<script>GeomancyOverview.init({ surface: "app" });</script>
 </body>
 </html>

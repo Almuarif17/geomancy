@@ -19,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from engine import deep_read as D  # noqa: E402
 from engine import ground as G  # noqa: E402
+from engine import intent as I  # noqa: E402
 
 SCHEMA = "atelier.position_reading/1"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
@@ -45,21 +46,6 @@ TOPIC_LABELS = {
     "lost_things": "a lost item", "news_message": "news or a message", "friends": "friends and hopes",
     "animals": "animals", "accept_job": "accepting a job", "moving_house": "moving house",
 }
-# Conservative phrase matching. This suggests a key; it never confirms one on the reader's behalf.
-TRIGGERS = {
-    "marriage": ("marriage", "partner", "relationship", "spouse", "trust"),
-    "love_partner": ("love", "romance", "dating"),
-    "wealth_money": ("saving", "savings", "money", "wealth", "finance", "financial", "budget"),
-    "job_livelihood": ("job", "work", "employment", "livelihood"),
-    "career_rank": ("career", "promotion", "rank"),
-    "property_land": ("moving house", "move house", "home", "property", "land", "house move"),
-    "children": ("child", "children"), "pregnancy": ("pregnant", "pregnancy"),
-    "health": ("health",), "illness": ("illness", "sick"), "travel_journey": ("travel", "journey", "trip"),
-    "studies": ("study", "school", "education", "exam"), "inheritance": ("inheritance", "inherit"),
-    "lawsuit": ("lawsuit", "court case", "legal dispute"), "friends": ("friend", "friendship"),
-}
-
-
 class InputError(ValueError):
     def __init__(self, field: str, message: str):
         super().__init__(message)
@@ -105,43 +91,25 @@ def chart(mothers: Any) -> dict:
 
 
 def route_question(question: str | None = None, confirmed_topic: str | None = None) -> dict:
-    """Route conservatively. The chosen tile and topic focus are independent inputs/outputs."""
-    if confirmed_topic is not None:
-        if not isinstance(confirmed_topic, str) or confirmed_topic not in TOPICS:
-            raise InputError("confirmed_topic", "unknown topic key")
-        return {"state": "confirmed", "topic": confirmed_topic, "focus_house": TOPICS[confirmed_topic],
-                "label": TOPIC_LABELS.get(confirmed_topic, confirmed_topic.replace("_", " ")),
-                "candidates": []}
-    if not question or not question.strip():
-        return {"state": "general", "topic": None, "focus_house": None,
-                "label": "general reading", "candidates": []}
-    q = re.sub(r"\s+", " ", question.lower()).strip()
-    found: list[str] = []
-    for topic, phrases in TRIGGERS.items():
-        for phrase in phrases:
-            if phrase not in q:
-                continue
-            # Do not let a negated topic ('not a marriage question') win over the actual concern.
-            before = q[max(0, q.find(phrase) - 32):q.find(phrase)]
-            if re.search(r"\b(?:not|no|isn't|wasn't)\b[^.;!?]*$", before):
-                continue
-            found.append(topic)
-            break
-    found = list(dict.fromkeys(found))
-    candidates = [{"topic": t, "label": TOPIC_LABELS.get(t, t.replace("_", " ")),
-                   "focus_house": TOPICS.get(t)} for t in found]
-    if not candidates:
-        return {"state": "general", "topic": None, "focus_house": None,
-                "label": "general reading", "candidates": [],
-                "notice": "I could not confidently map that wording to a supported topic; choose a topic or continue generally."}
-    if len(candidates) == 1:
-        c = candidates[0]
-        return {"state": "suggested", "topic": None, "focus_house": None,
-                "label": "general reading", "suggestion": c, "candidates": candidates,
-                "notice": "Suggested from your wording; confirm or change the focus."}
-    return {"state": "needs_confirmation", "topic": None, "focus_house": None,
-            "label": "choose a focus", "candidates": candidates,
-            "notice": "More than one supported focus may fit. Choose one, or continue with a general reading."}
+    """Suggest topic and answer shape independently; never resolve either on the reader's behalf."""
+    if confirmed_topic is not None and (not isinstance(confirmed_topic, str) or confirmed_topic not in TOPICS):
+        raise InputError("confirmed_topic", "unknown topic key")
+
+    analysis = I.route_question(question, confirmed_topic, topics=TOPICS, labels=TOPIC_LABELS)
+    # Keep the API's stable topic fields/candidate contract. The additional answer-goal fields
+    # describe the question form, not a selected house and not the divination's result.
+    candidates = [{key: candidate[key] for key in ("topic", "label", "focus_house")}
+                  for candidate in analysis.get("candidates", [])]
+    result = {"state": analysis["state"], "topic": analysis.get("topic"),
+              "focus_house": analysis.get("focus_house"), "label": analysis["label"],
+              "candidates": candidates, "answer_goal": analysis.get("answer_goal", "general"),
+              "answer_goal_candidates": analysis.get("answer_goal_candidates", [])}
+    if analysis.get("suggestion"):
+        result["suggestion"] = {key: analysis["suggestion"][key]
+                                for key in ("topic", "label", "focus_house")}
+    if analysis.get("notice"):
+        result["notice"] = analysis["notice"]
+    return result
 
 
 def _allowed(row: dict, rights_profile: str) -> bool:

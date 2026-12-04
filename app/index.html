@@ -459,5 +459,8 @@ toggle("#t-how", "#p-how"); toggle("#t-prefs", "#p-prefs"); toggle("#t-src", "#p
 toggle("#t-research", "#p-research");
 boot();
 </script>
+<!-- optional unified AI overview — OFF by default, nothing is sent unless the user enables it: app/overview-client.js -->
+<script src="overview-client.js"></script>
+<script>GeomancyOverview.init({ surface: "reader" });</script>
 </body>
 </html>

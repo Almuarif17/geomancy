@@ -284,7 +284,11 @@ STATIC = {"/m": ("mobile.html", "text/html; charset=utf-8"),
           "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
           "/sw.js": ("sw.js", "application/javascript; charset=utf-8"),
           "/icon-192.png": ("icon-192.png", "image/png"),
-          "/icon-512.png": ("icon-512.png", "image/png")}
+          "/icon-512.png": ("icon-512.png", "image/png"),
+          # mobile.html loads these by relative URL; they were referenced but never served
+          "/engine.js": ("engine.js", "application/javascript; charset=utf-8"),
+          "/perfection.js": ("perfection.js", "application/javascript; charset=utf-8"),
+          "/overview-client.js": ("overview-client.js", "application/javascript; charset=utf-8")}
 
 
 # ---------------------------------------------------------------- counting rule, in one place

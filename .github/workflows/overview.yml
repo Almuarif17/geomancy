@@ -1,0 +1,137 @@
+name: AI Overviews
+
+# Two modes:
+#   * smoke (push/PR touching overview code): runs the offline mock pipeline and the
+#     prompt-sync / cast-id parity tests. No network, no secrets, no commits.
+#   * generate (manual workflow_dispatch): builds the dataset like validate.yml, calls
+#     a free-tier provider with repo secrets, and commits the overview to
+#     library/overviews/ (served to the app via the jsDelivr CDN like everything else).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mothers:
+        description: "Four Mothers, comma-separated (e.g. Carcer,Amissio,Caput Draconis,Populus)"
+        required: true
+        type: string
+      topic:
+        description: "Topic slug (e.g. travel_journey, marriage)"
+        required: true
+        default: "travel_journey"
+        type: string
+      day:
+        description: "Day of the week (optional)"
+        required: false
+        type: string
+      hour:
+        description: "Planetary hour, integer (optional)"
+        required: false
+        type: string
+      night:
+        description: "Night chart"
+        required: false
+        type: boolean
+        default: false
+      provider:
+        description: "auto | groq | gemini | cf | ollama (auto = first configured secret)"
+        required: false
+        default: "auto"
+        type: string
+      mode:
+        description: "unified | audited (audited = ROOM 13 voice: [ref:...] citations, disagreements surfaced)"
+        required: false
+        default: "unified"
+        type: string
+      angle:
+        description: "Audited voice only: 1 Verdict, 2 Books, 3 Doubt, 4 Story (empty = full reading)"
+        required: false
+        default: ""
+        type: string
+      words:
+        description: "Target word count (empty = per-mode default: 2200 unified / 1800 audited)"
+        required: false
+        default: ""
+        type: string
+
+  push:
+    branches: [ main ]
+    paths:
+      - "engine/overview.py"
+      - "kb/overview_prompt.md"
+      - "worker/**"
+      - "tools/test_overview.py"
+      - ".github/workflows/overview.yml"
+  pull_request:
+    paths:
+      - "engine/overview.py"
+      - "kb/overview_prompt.md"
+      - "worker/**"
+      - "tools/test_overview.py"
+      - ".github/workflows/overview.yml"
+
+jobs:
+  smoke:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Offline pipeline (mock provider — proves both voices with no network)
+        run: |
+          python3 engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --mode unified --print > /dev/null
+          python3 engine/overview.py --reading data/fixtures/reading.golden.json --provider mock --mode audited --print > /dev/null
+      - name: Prompt sync + cast-id parity + citation parity + chunk coverage
+        run: python3 tools/test_overview.py
+
+  generate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies and build the dataset (same gates as validate.yml)
+        run: |
+          python -m pip install --upgrade pip && pip install -r requirements.txt
+          python library/tools/build_core_facts.py
+          python library/tools/build_dataset.py
+          python engine/retrieve.py --build
+          python library/tools/finalize_dataset.py
+
+      - name: Generate the overview
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CFAI_ACCOUNT_ID: ${{ secrets.CFAI_ACCOUNT_ID }}
+          CFAI_API_TOKEN: ${{ secrets.CFAI_API_TOKEN }}
+        run: |
+          python3 engine/overview.py \
+            --mothers "${{ inputs.mothers }}" \
+            --topic "${{ inputs.topic }}" \
+            ${{ inputs.day && format('--day {0}', inputs.day) || '' }} \
+            ${{ inputs.hour && format('--hour {0}', inputs.hour) || '' }} \
+            ${{ inputs.night && '--night' || '' }} \
+            --provider "${{ inputs.provider }}" \
+            --mode "${{ inputs.mode }}" \
+            ${{ inputs.angle && format('--angle {0}', inputs.angle) || '' }} \
+            ${{ inputs.words && format('--words {0}', inputs.words) || '' }} \
+            --out library/overviews \
+            --verbose
+
+      - name: Commit the overview back to the repo
+        run: |
+          git config user.name "overview-bot"
+          git config user.email "overview-bot@users.noreply.github.com"
+          git add library/overviews
+          if git diff --cached --quiet; then
+            echo "overview unchanged - nothing to commit"
+          else
+            git commit -m "overview: ${{ inputs.mode }} synthesis for ${{ inputs.topic }} cast (provider: ${{ inputs.provider }})"
+            git push
+          fi
