@@ -756,8 +756,10 @@ ${`sum of the figure: ${m.rows.reduce((a, b) => a + b, 0)} dots  ->  figure ${m.
 };
 
 /* =================== SHIELDS =================== */
-function setOnline(ok) { const b = $("#btnOnline"); b.style.color = ok ? "" : "var(--bad)";
-  b.title = ok ? "Engine reachable" : "Engine unreachable — only what this phone already saved can open"; }
+function setOnline(ok, localOnly = false) { const b = $("#btnOnline"); b.style.color = ok ? "" : "var(--bad)";
+  b.title = ok ? "Engine reachable" : localOnly
+    ? "Library engine unreachable — local chart math remains available"
+    : "Engine unreachable — only what this phone already saved can open"; }
 $$("#layouts button").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; saveSess();
   $$("#layouts button").forEach(x => x.setAttribute("aria-selected", String(x === b))); renderShield(); });
 
@@ -1541,16 +1543,24 @@ $("#btnAbout").onclick = async () => {
 let deferred = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; window.__bip = e; });
 $("#btnOnline").onclick = async () => {
-  try { await api(API.health); setOnline(true); toast("Engine reachable"); }
-  catch (e) { setOnline(false); toast("Engine unreachable — saved charts still open"); }
+  try {
+    const h = await api(API.health);
+    const localOnly = h.python === false;
+    setOnline(!localOnly, localOnly);
+    toast(localOnly ? "Library engine unreachable — local chart math remains available" : "Engine reachable");
+  } catch (e) { setOnline(false); toast("Engine unreachable — saved charts still open"); }
 };
 
 /* =================== BOOT =================== */
 async function boot() {
   try {
-    const f = await api(API.figures);
-    Object.entries(f).forEach(([name, v]) => { if (v && v.pattern) FIGS[v.pattern.join(",")] = name; });
-    setOnline(true);
+    const [f, h] = await Promise.all([api(API.figures), api(API.health)]);
+    Object.entries(f).forEach(([name, v]) => {
+      const pattern = Array.isArray(v) ? v : (v && v.pattern);
+      if (pattern) FIGS[pattern.join(",")] = name;
+    });
+    const localOnly = h.python === false;
+    setOnline(!localOnly, localOnly);
   } catch (e) {
     setOnline(false);
     const b = document.createElement("div");
