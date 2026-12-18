@@ -32,6 +32,7 @@ test:
 	$(PY) engine/test_position_reading.py
 	$(PY) tools/test_overview.py
 	node web/engine.test.js
+	$(PY) library/tools/test_audit_candidate_archive.py
 
 read:
 	$(PY) engine/deep_read.py --mothers "Carcer,Amissio,Caput Draconis,Populus" \
