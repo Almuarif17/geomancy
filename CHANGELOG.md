@@ -28,6 +28,7 @@
 ## Unreleased — JS runtime (no Python on the phone)
 
 - Candidate archive intake is explicitly quarantined; a read-only auditor reports registry/lineage blockers and emits review-only CSVs. It does not update the runtime dataset.
+- **Mobile status.** The engine indicator now distinguishes an unreachable library server from locally available chart arithmetic, so offline mode no longer reports a false “Engine reachable” status. Cold-boot figure fallback accepts both supported data shapes, and the render gate now covers offline status, all sixteen figure patterns, and a local twelve-house cast.
 
 - **Architecture.** `docs/APP_ARCHITECTURE.md` records the decision: Python stays the research/oracle
   engine; the phone runs `web/engine.js`; knowledge is fetched from GitHub via jsDelivr and cached;

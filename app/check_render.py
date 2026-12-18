@@ -557,6 +557,29 @@ def main() -> int:
             ck("the shell checks ran to the end", False, f"{type(e).__name__}: {e}")
             page.wait_for_timeout(200)
 
+        # A cold boot with API routes blocked must be honest about the library server while preserving local arithmetic.
+        cold = browser.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=2.5,
+                                   is_mobile=True, has_touch=True)
+        cold_page = cold.new_page()
+        cold_page.add_init_script("navigator.serviceWorker.register = () => Promise.reject(new Error('blocked by the render gate'))")
+        cold_page.route("**/api/**", lambda route: route.abort())
+        cold_page.goto(f"{base}/m", wait_until="load")
+        cold_page.wait_for_timeout(900)
+        cold_title = cold_page.locator("#btnOnline").get_attribute("title") or ""
+        ck("a cold offline boot distinguishes the library server from local chart math",
+           "unreachable" in cold_title.lower() and "local chart math" in cold_title.lower(), cold_title)
+        cold_figures = cold_page.evaluate("Object.keys(FIGS).length")
+        ck("a cold offline boot loads all sixteen figure patterns", cold_figures == 16, str(cold_figures))
+        cold_cast = cold_page.evaluate("""async () => {
+          const r = await api(API.cast, {method: "POST", body: JSON.stringify({
+            values: [1,2,1,2,2,1,2,1,1,1,2,2,2,2,1,1], method: "local"
+          })});
+          return { local: r.local_engine === true, houses: Object.keys(r.houses || {}).length };
+        }""")
+        ck("a cold offline boot still computes a local twelve-house chart",
+           cold_cast == {"local": True, "houses": 12}, str(cold_cast))
+        cold.close()
+
         # the offline probe above raises network errors by design, so compare against what was logged before it
         # the offline probe answers /api with a deliberate 503, so resource-load noise after it is expected
         errs = [c for c in console if c not in pre_offline and "favicon" not in c
