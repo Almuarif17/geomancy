@@ -47,14 +47,16 @@ The extraction plan and diagnostics are workflow/analysis artifacts, not source 
 - `derived_from`, `superseded_by` → explicit lineage. Keep historical/superseded rows for audit; do not count them additively.
 - `techniques`, `technique_family`, `question_kinds`, `tags`, and `topic_key` → candidate routing metadata. Validate against the repo's existing `kb/techniques.yaml`, source scope, and tested interpretation rules before wiring into the engine.
 
-## Repository-safe deliverables in this dossier
+## Repository-safe deliverables
 
-1. `library/tools/audit_candidate_archive.py`: standard-library, read-only intake auditor; emits a report, category CSVs, and a 20-work-ID crosswalk without copying source quotations into the report. It does not edit the repo or promote records. Missing/invalid IDs and non-string lineage pointers block promotion. CSV filenames include a full SHA-256 of the exact category value to avoid slug collisions, and formula-like headers and data cells are prefixed with an apostrophe. The canonical JSONL is not modified; the CSV is a sanitized review view.
-2. `library/tools/test_audit_candidate_archive.py`: regression tests for JSONL parsing, exact/alias matching, CSV preservation, blockers, and non-mutation.
-3. `corpus/INBOX_POLICY.md`: proposed quarantine rules (kept outside `corpus/inbox/` so the current `library/tools/triage.py` does not mistake the policy note for source material).
-4. `03-review-data/tellus-v92-work-crosswalk-template.csv`: 20-work manual rights/edition crosswalk, deliberately unfilled.
+This change adds four repository files:
 
-These paths are proposed additions, not yet copied into the GitHub checkout. The exact merge order and gates are in `01-apply-guide/APPLY-PLAN.md`.
+1. `library/tools/audit_candidate_archive.py`: standard-library, read-only intake auditor; emits a report, category CSVs, and a crosswalk with one row per candidate `work_id` without copying source quotations into the report. It does not edit the repo or promote records. Missing/invalid IDs and malformed lineage pointers block promotion. CSV filenames include a full SHA-256 of the exact category value to avoid slug collisions, and formula-like headers and data cells are prefixed with an apostrophe. The canonical JSONL is not modified; the CSV is a sanitized review view.
+2. `library/tools/test_audit_candidate_archive.py`: regression tests for JSONL parsing, exact/alias matching, blocker handling, collision-safe filenames, formula-safe headers and values, and input non-mutation.
+3. `corpus/INBOX_POLICY.md`: quarantine rules (kept outside `corpus/inbox/` so the current `library/tools/triage.py` does not mistake the policy note for source material).
+4. `docs/CANDIDATE-ARCHIVE-INGESTION.md`: this intake and acceptance guide.
+
+The [corrected v2 review dossier](https://drive.google.com/drive/folders/1MCfBuy__Noo6aOKt_FYg8yzhgMAMsKMZ) separately contains `03-review-data/tellus-v92-work-crosswalk-template.csv` and `01-apply-guide/APPLY-PLAN.md` inside its ZIP. Those review artifacts are not part of this commit. The template is deliberately unfilled and has 20 rows for the reviewed v92 snapshot; the auditor instead generates one row per candidate `work_id` in whatever archive it audits. The apply plan records the original merge order and gates, while the acceptance criteria below govern later corpus promotion.
 
 ## Acceptance before corpus promotion
 
