@@ -27,6 +27,8 @@
 
 ## Unreleased — JS runtime (no Python on the phone)
 
+- Candidate archive intake is explicitly quarantined; a read-only auditor reports registry/lineage blockers and emits review-only CSVs. It does not update the runtime dataset.
+
 - **Architecture.** `docs/APP_ARCHITECTURE.md` records the decision: Python stays the research/oracle
   engine; the phone runs `web/engine.js`; knowledge is fetched from GitHub via jsDelivr and cached;
   no Termux, no engine-address dialog once the port is proved, no paid host, no LLM as the judge.
