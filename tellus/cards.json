@@ -1,0 +1,1250 @@
+{
+ "format": "tellus.cards/1",
+ "note": "Who is which house, for each kind of question. Roles come from the Fasciculus Geomanticus (1704). 'raw' means the record still needs checking against the page. A test is only here when a book states it. 'passes' means: the figure of house 'from' also stands in one of the houses 'to'.",
+ "cards": [
+  {
+   "id": "stolen_goods",
+   "name": "Stolen goods",
+   "say": "the goods come back",
+   "sources": [
+    "C-FASCICULUS-1704-1594",
+    "C-FASCICULUS-1704-1613",
+    "C-FASCICULUS-1704-2553"
+   ],
+   "roles": [
+    {
+     "key": "goods",
+     "name": "The goods",
+     "houses": [
+      2,
+      10
+     ],
+     "asks": "goods"
+    },
+    {
+     "key": "thief",
+     "name": "The thief",
+     "houses": [
+      7
+     ],
+     "asks": "thief"
+    },
+    {
+     "key": "place",
+     "name": "The hiding place",
+     "houses": [
+      4
+     ],
+     "asks": "place"
+    }
+   ],
+   "decides": [
+    "goods"
+   ],
+   "tests": [
+    {
+     "id": "hope",
+     "from": 2,
+     "to": [
+      5,
+      7,
+      10,
+      12
+     ],
+     "lean": "for",
+     "yes": "The goods also stand in a house of hope.",
+     "no": "The goods stand in no house of hope (V, VII, X or XII).",
+     "source": "C-FASCICULUS-1704-1594",
+     "when": "The book adds: if the figure is good. A bad figure there means danger of losing everything."
+    },
+    {
+     "id": "held",
+     "from": 2,
+     "to": [
+      8
+     ],
+     "lean": "against",
+     "yes": "The goods also stand in VIII: they are still with the thief.",
+     "when": "The book adds: if the figures are also bad and opposed.",
+     "source": "C-FASCICULUS-1704-1594",
+     "quote": "Latin of the record: \"secunda aut decima [transeant] in octavam aut septimam, rem in [lat]ronis adhuc esse potestate indicabunt\". If the second or tenth passes into the eighth or seventh, the thing is still in the thief's power."
+    },
+    {
+     "id": "household",
+     "from": 7,
+     "to": [
+      2
+     ],
+     "lean": "note",
+     "yes": "The thief belongs to the household.",
+     "source": "C-FASCICULUS-1704-1613",
+     "quote": "Latin of the record: \"Si septima non removetur, res est in furis potestate, quae si transit in secundam, est fur domesticus\". If the seventh does not move, the thing is in the thief's power; if it passes into the second, the thief is of the household."
+    },
+    {
+     "id": "unmoved",
+     "from": 7,
+     "to": "nowhere",
+     "lean": "against",
+     "yes": "The thief's figure stands nowhere else: the goods are still in his power.",
+     "source": "C-FASCICULUS-1704-1613",
+     "quote": "Latin of the record: \"Si septima non removetur, res est in furis potestate, quae si transit in secundam, est fur domesticus\". If the seventh does not move, the thing is in the thief's power; if it passes into the second, the thief is of the household."
+    }
+   ],
+   "words": "stolen stole steal theft thief thieves robbed robber robbery burglar burgled snatched sata sace sace-min barawo barayi an-sace",
+   "care": "A chart is not proof against anyone. Please do not accuse a person because of it."
+  },
+  {
+   "id": "runaway",
+   "name": "Runaway or missing person",
+   "say": "the person is found",
+   "sources": [
+    "C-FASCICULUS-1704-891"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "gone",
+     "name": "The one who left",
+     "houses": [
+      7
+     ],
+     "asks": "absent"
+    }
+   ],
+   "decides": [
+    "gone"
+   ],
+   "tests": [
+    {
+     "id": "finds",
+     "from": 1,
+     "to": [
+      7
+     ],
+     "lean": "for",
+     "yes": "I also stands in VII: you find them by your own effort.",
+     "source": "C-FASCICULUS-1704-891"
+    }
+   ],
+   "words": "ran-away runaway fled missing-person missing-child escaped disappeared kidnapped"
+  },
+  {
+   "id": "lost_property",
+   "name": "Lost property",
+   "say": "it is found",
+   "sources": [
+    "C-FASCICULUS-1704-1613",
+    "C-FASCICULUS-1704-2555"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You, the seeker",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "thing",
+     "name": "The lost thing",
+     "houses": [
+      11
+     ],
+     "asks": "goods"
+    },
+    {
+     "key": "place",
+     "name": "The place",
+     "houses": [
+      4
+     ],
+     "asks": "place"
+    }
+   ],
+   "decides": [
+    "thing",
+    "place"
+   ],
+   "tests": [
+    {
+     "id": "returns",
+     "from": 1,
+     "to": [
+      4,
+      10,
+      11
+     ],
+     "lean": "for",
+     "otherwise": "against",
+     "yes": "Your own figure also stands in IV, X or XI: it returns.",
+     "no": "Your own figure does not stand in IV, X or XI. The book says: otherwise not.",
+     "source": "C-FASCICULUS-1704-1613"
+    },
+    {
+     "id": "gain",
+     "holds": {
+      "figure": "Acquisitio",
+      "any": [
+       1,
+       10
+      ]
+     },
+     "lean": "for",
+     "yes": "Acquisitio stands in I or X: the lost thing is recovered.",
+     "when": "The book asks for good figures beside it.",
+     "source": "C-FASCICULUS-1704-2555"
+    },
+    {
+     "id": "loss",
+     "holds": {
+      "figure": "Amissio",
+      "any": [
+       11
+      ]
+     },
+     "lean": "against",
+     "yes": "Amissio stands in XI: the thing is by no means recovered.",
+     "source": "C-FASCICULUS-1704-2555"
+    }
+   ],
+   "words": "lost lose misplaced missing find found locate bata bace rasa"
+  },
+  {
+   "id": "debt",
+   "name": "Debt",
+   "say": "the money is paid",
+   "sources": [
+    "C-FASCICULUS-1704-1614"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "The lender",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "debt",
+     "name": "The debt",
+     "houses": [
+      2
+     ],
+     "asks": "money"
+    },
+    {
+     "key": "debtor",
+     "name": "The one who owes",
+     "houses": [
+      7
+     ],
+     "asks": "partner"
+    }
+   ],
+   "decides": [
+    "debt"
+   ],
+   "tests": [
+    {
+     "id": "easy",
+     "motion": {
+      "2": "in",
+      "6": "out"
+     },
+     "lean": "for",
+     "yes": "II holds an entering figure and VI a going-out figure: the debt is easily recovered.",
+     "when": "The book also asks that II be fixed. Which figures enter is taken from another book, the Calatarama.",
+     "source": "C-FASCICULUS-1704-1614"
+    },
+    {
+     "id": "contrary",
+     "motion": {
+      "2": "in",
+      "7": "in"
+     },
+     "lean": "against",
+     "yes": "II and VII both hold entering figures: the book judges the contrary.",
+     "source": "C-FASCICULUS-1704-1614",
+     "when": "Which figures enter is taken from another book, the Calatarama."
+    },
+    {
+     "id": "both",
+     "motion": {
+      "1": "in",
+      "8": "in"
+     },
+     "lean": "for",
+     "yes": "I and VIII both hold entering figures: the debt is recovered.",
+     "when": "The book also asks that they be fortunate. Which figures enter is taken from another book, the Calatarama.",
+     "source": "C-FASCICULUS-1704-1614"
+    }
+   ],
+   "words": "debt debts debtor owe owes owed owing repay repaid pay-back payback loan lent lend borrowed bashi rance"
+  },
+  {
+   "id": "journey",
+   "name": "Journey",
+   "say": "the journey goes well",
+   "sources": [
+    "C-FASCICULUS-1704-345",
+    "C-FASCICULUS-1704-2512",
+    "C-FASCICULUS-1704-2506"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You, and where you are",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "road",
+     "name": "The road",
+     "houses": [
+      3,
+      9
+     ],
+     "asks": "travel"
+    },
+    {
+     "key": "destination",
+     "name": "Where you are going",
+     "houses": [
+      7
+     ],
+     "asks": "travel"
+    }
+   ],
+   "decides": [
+    "road"
+   ],
+   "tests": [
+    {
+     "id": "goes",
+     "from": 1,
+     "to": [
+      3,
+      9
+     ],
+     "lean": "note",
+     "yes": "Your own figure also stands in III or IX: the journey will be made.",
+     "source": "C-FASCICULUS-1704-2506"
+    }
+   ],
+   "words": "travel travelling traveling trip journey voyage fly flight abroad visa relocate relocation move-to japa tafiya balaguro"
+  },
+  {
+   "id": "marriage",
+   "name": "Marriage",
+   "say": "the marriage goes well",
+   "sources": [
+    "C-FASCICULUS-1704-2387",
+    "C-FASCICULUS-1704-736"
+   ],
+   "roles": [
+    {
+     "key": "man",
+     "name": "The man",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "woman",
+     "name": "The woman",
+     "houses": [
+      7
+     ],
+     "asks": "marriage"
+    },
+    {
+     "key": "man_wealth",
+     "name": "His means",
+     "houses": [
+      2
+     ]
+    },
+    {
+     "key": "dowry",
+     "name": "Her dowry",
+     "houses": [
+      8
+     ],
+     "asks": "dowry"
+    }
+   ],
+   "decides": [
+    "woman"
+   ],
+   "swap": "If a woman asks, give house I to her and house VII to the man.",
+   "tests": [
+    {
+     "id": "joined",
+     "from": 1,
+     "to": [
+      5,
+      7
+     ],
+     "lean": "for",
+     "yes": "I also stands in V or VII: the woman is easily obtained.",
+     "source": "C-FASCICULUS-1704-736"
+    }
+   ],
+   "words": "marry married marriage wedding wife husband spouse engaged engagement fiance fiancee proposal bride groom aure auren mata miji"
+  },
+  {
+   "id": "illness",
+   "name": "Illness",
+   "say": "the sick person recovers",
+   "sources": [
+    "C-FASCICULUS-1704-2375"
+   ],
+   "care": "A chart is not a diagnosis. Please see a doctor or a health worker.",
+   "roles": [
+    {
+     "key": "sick",
+     "name": "The sick person",
+     "houses": [
+      1
+     ],
+     "asks": "sick"
+    },
+    {
+     "key": "disease",
+     "name": "The illness",
+     "houses": [
+      6
+     ],
+     "asks": "sick"
+    },
+    {
+     "key": "physician",
+     "name": "The doctor",
+     "houses": [
+      7
+     ]
+    },
+    {
+     "key": "death",
+     "name": "The danger",
+     "houses": [
+      8
+     ]
+    },
+    {
+     "key": "outcome",
+     "name": "The outcome",
+     "houses": [
+      4,
+      10
+     ]
+    }
+   ],
+   "decides": [
+    "disease"
+   ],
+   "tests": [
+    {
+     "id": "worse",
+     "from": 1,
+     "to": [
+      6,
+      7,
+      12
+     ],
+     "lean": "against",
+     "yes": "The sick person's figure also stands in VI, VII or XII: a dangerous illness.",
+     "source": "C-FASCICULUS-1704-2375"
+    },
+    {
+     "id": "steady",
+     "from": 1,
+     "to": "nowhere",
+     "lean": "for",
+     "yes": "The sick person's figure stands nowhere else.",
+     "when": "The book promises health if that figure is also good and fixed.",
+     "source": "C-FASCICULUS-1704-2375"
+    }
+   ],
+   "words": "sick sickness ill illness disease recover-from hospital fever pain surgery operation health heal healed cure cured rashin-lafiya ciwo asibiti",
+   "quiet": "What the books say about this illness"
+  },
+  {
+   "id": "court_case",
+   "name": "Court case",
+   "say": "you win",
+   "sources": [
+    "C-FASCICULUS-1704-1593",
+    "C-FASCICULUS-1704-2399"
+   ],
+   "care": "A chart is not legal advice. Please ask a lawyer about the case itself.",
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "means",
+     "name": "Your means",
+     "houses": [
+      2
+     ]
+    },
+    {
+     "key": "opponent",
+     "name": "The opponent",
+     "houses": [
+      7
+     ],
+     "asks": "suit"
+    },
+    {
+     "key": "judge",
+     "name": "The judge",
+     "houses": [
+      10
+     ],
+     "asks": "suit"
+    },
+    {
+     "key": "end",
+     "name": "The end",
+     "houses": [
+      4
+     ]
+    }
+   ],
+   "decides": [
+    "opponent",
+    "judge"
+   ],
+   "tests": [
+    {
+     "id": "win",
+     "from": 1,
+     "to": [
+      10
+     ],
+     "lean": "for",
+     "yes": "I also stands in X: victory to the one who asks.",
+     "source": "C-FASCICULUS-1704-2399"
+    },
+    {
+     "id": "lose",
+     "from": 7,
+     "to": [
+      10
+     ],
+     "lean": "against",
+     "yes": "VII also stands in X: victory to the opponent.",
+     "source": "C-FASCICULUS-1704-2399"
+    },
+    {
+     "id": "peace",
+     "from": 1,
+     "to": [
+      7
+     ],
+     "lean": "note",
+     "yes": "I also stands in VII: the two sides make peace.",
+     "source": "C-FASCICULUS-1704-2399"
+    }
+   ],
+   "words": "court lawsuit sue sued suing judge lawyer legal case trial dispute litigation kotu shari'a sharia alkali"
+  },
+  {
+   "id": "business_partner",
+   "name": "Business partner",
+   "say": "the partnership is good",
+   "sources": [
+    "C-FASCICULUS-1704-888",
+    "C-FASCICULUS-1704-2505"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "partner",
+     "name": "The partner",
+     "houses": [
+      7
+     ],
+     "asks": "partner"
+    },
+    {
+     "key": "gain",
+     "name": "The gain",
+     "houses": [
+      2,
+      8
+     ],
+     "asks": "money"
+    }
+   ],
+   "decides": [
+    "partner",
+    "gain"
+   ],
+   "tests": [
+    {
+     "id": "joins",
+     "from": 1,
+     "to": [
+      3,
+      7,
+      11
+     ],
+     "lean": "for",
+     "yes": "I also stands in III, VII or XI: the partnership is made.",
+     "when": "The book asks for a fortunate figure there.",
+     "source": "C-FASCICULUS-1704-2505"
+    }
+   ],
+   "words": "partner partners partnership co-founder cofounder joint-venture cheat-me abokin-kasuwanci hadin-gwiwa"
+  },
+  {
+   "id": "business",
+   "name": "Starting a business",
+   "say": "the business pays",
+   "sources": [
+    "C-FASCICULUS-1704-889"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "The trader",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "trade",
+     "name": "The business",
+     "houses": [
+      7
+     ],
+     "asks": "partner"
+    }
+   ],
+   "decides": [
+    "trade"
+   ],
+   "tests": [],
+   "words": "business shop trade trading sell selling profit market customers invest investment kasuwanci shago riba"
+  },
+  {
+   "id": "absent",
+   "name": "Someone far away",
+   "say": "they are safe",
+   "sources": [
+    "C-FASCICULUS-1704-2429"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "absent",
+     "name": "The absent person",
+     "houses": [
+      8
+     ],
+     "asks": "absent"
+    }
+   ],
+   "decides": [
+    "absent"
+   ],
+   "tests": [
+    {
+     "id": "alive",
+     "from": 1,
+     "to": [
+      8
+     ],
+     "lean": "for",
+     "yes": "I also stands in VIII: the absent person is well.",
+     "when": "The book asks for a good figure in I.",
+     "source": "C-FASCICULUS-1704-2429"
+    },
+    {
+     "id": "trouble",
+     "from": 8,
+     "to": [
+      6,
+      12
+     ],
+     "lean": "against",
+     "yes": "The absent person's figure also stands in VI or XII: sick, held, or worse.",
+     "source": "C-FASCICULUS-1704-2429"
+    }
+   ],
+   "words": "absent away far-away not-heard abroad-safe still-alive come-back return-home"
+  },
+  {
+   "id": "prisoner",
+   "name": "Prisoner",
+   "say": "the prisoner is freed",
+   "sources": [
+    "C-FASCICULUS-1704-902"
+   ],
+   "roles": [
+    {
+     "key": "prisoner",
+     "name": "The prisoner",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "prison",
+     "name": "The prison",
+     "houses": [
+      12
+     ],
+     "asks": "prison"
+    }
+   ],
+   "decides": [
+    "prison"
+   ],
+   "tests": [
+    {
+     "id": "leaves",
+     "from": 1,
+     "to": [
+      3,
+      9
+     ],
+     "lean": "for",
+     "yes": "The prisoner's figure also stands in III or IX: a way out.",
+     "source": "C-FASCICULUS-1704-902"
+    },
+    {
+     "id": "stays",
+     "from": 1,
+     "to": [
+      6,
+      12
+     ],
+     "lean": "against",
+     "yes": "The prisoner's figure also stands in VI or XII: he stays.",
+     "source": "C-FASCICULUS-1704-902"
+    }
+   ],
+   "words": "prison prisoner jail jailed detained detention arrested bail custody kurkuku"
+  },
+  {
+   "id": "promise",
+   "name": "Promise or gift",
+   "say": "the promise is kept",
+   "sources": [
+    "C-FASCICULUS-1704-812"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "gift",
+     "name": "The gift",
+     "houses": [
+      2,
+      5,
+      11
+     ],
+     "asks": "hope"
+    }
+   ],
+   "decides": [
+    "gift"
+   ],
+   "tests": [
+    {
+     "id": "kept",
+     "from": 1,
+     "to": [
+      4,
+      5,
+      10,
+      11
+     ],
+     "lean": "for",
+     "yes": "I also stands in IV, V, X or XI: good.",
+     "source": "C-FASCICULUS-1704-812"
+    }
+   ],
+   "words": "promise promised gift grant scholarship allocation favour favor alkawari kyauta"
+  },
+  {
+   "id": "pregnancy",
+   "name": "Pregnancy",
+   "say": "there is a pregnancy",
+   "sources": [
+    "C-FASCICULUS-1704-705"
+   ],
+   "care": "A chart cannot confirm a pregnancy. Please use a test or see a health worker.",
+   "roles": [
+    {
+     "key": "woman",
+     "name": "The woman",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "birth",
+     "name": "The child",
+     "houses": [
+      5
+     ],
+     "asks": "child"
+    }
+   ],
+   "decides": [
+    "birth"
+   ],
+   "tests": [
+    {
+     "id": "yes1",
+     "from": 1,
+     "to": [
+      5
+     ],
+     "lean": "for",
+     "yes": "I also stands in V: a sign of pregnancy.",
+     "source": "C-FASCICULUS-1704-705"
+    },
+    {
+     "id": "yes2",
+     "from": 5,
+     "to": [
+      2
+     ],
+     "lean": "for",
+     "yes": "V also stands in II: a sign of pregnancy.",
+     "source": "C-FASCICULUS-1704-705"
+    }
+   ],
+   "words": "pregnant pregnancy baby conceive conception child childbirth ciki haihuwa juna-biyu",
+   "quiet": "What the books say about this pregnancy"
+  },
+  {
+   "id": "news",
+   "name": "News or message",
+   "say": "the news is good",
+   "sources": [
+    "C-FASCICULUS-1704-1615"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "message",
+     "name": "The message",
+     "houses": [
+      3
+     ],
+     "asks": "news"
+    }
+   ],
+   "decides": [
+    "message"
+   ],
+   "tests": [],
+   "words": "news message letter reply rumour rumor email call-back result results labari sako"
+  },
+  {
+   "id": "friend",
+   "name": "A friend's help",
+   "say": "the friend helps",
+   "sources": [
+    "C-FASCICULUS-1704-896"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "friend",
+     "name": "The friend",
+     "houses": [
+      11,
+      3
+     ],
+     "asks": "friend"
+    }
+   ],
+   "decides": [
+    "friend"
+   ],
+   "tests": [],
+   "words": "friend friends help-me helper support aboki kawa taimako"
+  },
+  {
+   "id": "servant",
+   "name": "Worker or servant",
+   "say": "the worker is loyal",
+   "sources": [
+    "C-FASCICULUS-1704-855"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "worker",
+     "name": "The worker",
+     "houses": [
+      6,
+      12
+     ],
+     "asks": "servant"
+    }
+   ],
+   "decides": [
+    "worker"
+   ],
+   "tests": [],
+   "words": "worker workers staff employee employees servant maid driver apprentice hire ma'aikaci yaro",
+   "care": "A chart is not proof against anyone. Please judge a worker by what they do."
+  },
+  {
+   "id": "office",
+   "name": "Office or promotion",
+   "say": "the post is won",
+   "sources": [
+    "C-FASCICULUS-1704-870",
+    "C-FASCICULUS-1704-2566"
+   ],
+   "roles": [
+    {
+     "key": "asker",
+     "name": "You",
+     "houses": [
+      1
+     ]
+    },
+    {
+     "key": "office",
+     "name": "The post",
+     "houses": [
+      10
+     ],
+     "asks": "office"
+    }
+   ],
+   "decides": [
+    "office"
+   ],
+   "tests": [
+    {
+     "id": "rises",
+     "from": 1,
+     "to": [
+      10
+     ],
+     "lean": "for",
+     "yes": "I also stands in X: you obtain it by your own effort and hold it long.",
+     "source": "C-FASCICULUS-1704-870"
+    }
+   ],
+   "words": "promotion promoted office post position election elected appointment appointed job rank aiki mukami zabe"
+  }
+ ],
+ "asks": {
+  "goods": {
+   "about": "thie|theft|stol|steal|\\blost\\b|missing|robb|brigand|recover(?:y|ed) of (?!debts)|to be recovered|be recovered|restored",
+   "for": [
+    "\\b(?:recover(?:ed|y)?|restored?|restitution|restoration|returned|found|regained|come(?:s)? back|be recovered)",
+    "acquisition of goods and of lost",
+    "theft was not committed|never happened|not subject to theft|not taken by theft|nothing (?:is )?taken",
+    "with the theft\\b|both thief & stolen"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot|scarcely)\\b[^.;:]{0,60}?(?:recover(?:ed|y)?|restored?|returned|found|regained|comes? back)",
+    "recovered by no means",
+    "loss of all goods|carr(?:ied|ying) off|by thieves|brigands|invasion|total loss|changed hands|alienated|with violence|rob him|laid in wait|theft and the larceny are not|saves the thief with|conceals (?:thief|theft)|preserves thieves"
+   ]
+  },
+  "thief": {
+   "about": "thie|theft|stol|steal|robb|brigand",
+   "for": [
+    "thief (?:will|to) be (?:caught|taken|captured)|caught in the act|thief is taken|discovers? the thief|death of (?:a|the) thief|\\btheir death|restitution|no (?:thie|robb)|theft was not|never happened|nothing taken|captured"
+   ],
+   "against": [
+    "escape|has fled|unpunished|(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:be )?found|carried off|many (?:brigands|thieves)|hides the thief|lurks|lie hidden|saves the thief|thieving|household"
+   ]
+  },
+  "place": {
+   "about": "thie|theft|stol|hidden|buried|\\blost\\b|not be found|be found",
+   "for": [
+    "\\b(?:recover|found|finding|hidden treasure|treasure found|restored)"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:found|recover)|\\bnot (?:there|found)"
+   ]
+  },
+  "money": {
+   "about": "riches|wealth|money|\\bgain|profit|\\bloss|lucre|poverty|\\bpoor\\b|\\bgoods\\b|substance|debt|trade|merchand|commerce",
+   "for": [
+    "\\bprofit|\\brich|\\bgain|good fortune|acquir|much money|prosperit|increase|recover|receipt|restoration of a loss|multitude of goods"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:profit|gain|rich|increase|enjoy|progress)|\\bloss|\\blose\\b|poverty|\\bpoor\\b|damage|misfortune|badly (?:gotten|acquired)|carrying off|useless|scatter|dissipat|hindrance|impediment|difficult|robbed|squander|few goods|little profit|perdition|spend everything|bad profit"
+   ]
+  },
+  "partner": {
+   "about": "partner|society|compan|trade|merchand|commerce|contract|bargain|deceive",
+   "for": [
+    "\\bprofit|good company|useful partnership|good trade|use in trade|merry|\\bgain|faithful partner"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:profit|gain)|\\bloss|bad (?:company|partnership|for)|bad companion|evil|quarrel|unfaithful|deceiv|deceit|fraud|fickle|treacher|war\\b"
+   ]
+  },
+  "travel": {
+   "about": "journey|voyage|travel|\\broad|pilgrim|\\bway\\b|wander",
+   "for": [
+    "good (?:journey|voyage|road)|profit|happy|pleasant|agreeable|fortunate|lucrative|prosperous|joyous|consolation|speed|escapes it|for some (?:good|honour)|will return|long journey.*good"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:profit|return)|unfortunate|\\bbad\\b|evil|danger|peril|robb|brigand|thie(?:f|ves)|\\bfear\\b(?! of god)|hindrance|hinder|impediment|blocked|troublesome|harm(?!s?\\b.*mean)|weariness|suspect|labour|loss|no voyages|little profit|inconstant|misfortune|death|shipwreck",
+    "unhappy|without pleas"
+   ]
+  },
+  "marriage": {
+   "about": "marri|wife|wives|husband|woman|women|spouse|wedd|bride|love",
+   "for": [
+    "(?:good|happy|perfect|useful) (?:and )?(?:happy |useful )?marriage|chaste|honest|honou?rable|faithful|well loved|beloved|beautiful|happiness|peaceable|placable|amiable|agreeable|good woman|good morals|good wit|marriage made with gladness|good for marriage|god foꝛ marriage|lives? in peace|loves? .*good|be happy|good faith|rich (?:wife|and)|stability in love|succeed|treated well|fidelity"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:love|fidelity|chaste|bear)|\\bbad\\b|\\bevil\\b|adulter|whore|harlot|prostitut|quarrel|dishonest|shameless|impudent|vile|unlawful|unjust|\\bsad\\b|hated?\\b|hatred|lawsuit|unstable|corrupt|unfaithful|fornicat|infamous|die soon|foolish|false loves|inconstan|discord|wicked|inconvenien|loss of|to be left|fraud|dissension|barren",
+    "lustful|solicited|courted"
+   ]
+  },
+  "dowry": {
+   "about": "dowr|dower|wife|inherit|legac",
+   "for": [
+    "\\brich|profit|gain|acquir|inherit.*(?:good|much)|recover"
+   ],
+   "against": [
+    "\\bloss|\\bpoor|poverty|few goods|(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:rich|dow)|no\\b.*dowr"
+   ]
+  },
+  "sick": {
+   "about": "sick|ill\\b|illness|disease|malad|health|recover|physician|die\\b|death|fever|cure|wound",
+   "for": [
+    "recover|curable|\\bcured?\\b|\\bhealth|escape|free(?:d)? from|delivers?|convalescen|lightened|lifted from|preserves|protection|exempts|safe|not mortal|good medicine|honest physician|good physician"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:recover|escape|cured)|\\bdeath|\\bdie|\\bdies\\b|mortal(?<!not mortal)|deadly|dangerous|\\bdanger|\\blong\\b|chronic|serious|\\bperish|bad (?:physician|medicine)|worsen|increase of|relapse|tedious|long-lasting|great illness|lasting illness",
+    "scarcely recover"
+   ]
+  },
+  "suit": {
+   "about": "law-?suit|\\bsuit|\\bjudg|litig|sentence|victor|\\bjustice|conquer|enem(?:y|ies)\\b.{0,40}(?:weak|impotent|strong|powerful)|(?:weak|impotent|strong|powerful|poor).{0,25}enem",
+   "for": [
+    "\\bvictor|good (?:judg|sentence|judge)|favou?r|\\bjust\\b|justice|win|gaining of lawsuits|profitable|weak|impotent|poor.*enem|desired end|honest judge|seeking concord|incorrupt|easy",
+    "good outcome|as the querent w|the querent (?:wants|wishe)|praiseworthy|ends well|recovery of a lawsuit|docile|easily renounce|ends the lawsuit"
+   ],
+   "against": [
+    "(?:bad|evil) to (?:go|approach)[^.;]*|\\bno (?:favou?rs?|advantage)[^.;]*",
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:victor|just)|\\bloss|\\blose|bad (?:issue|judg|and perverse)|perverse|unjust|false|corrupt(?<!no presents)|brib|\\blong\\b|tedious|ill will|strong|powerful|severe|condemn|treacher|adverse|sad judge",
+    "unhappy outcome|\\blost\\b|losing the lawsuit|difficult|end ill|hurtful|damaging"
+   ]
+  },
+  "absent": {
+   "about": "absent|return|fugitive|runaway|\\bfled|alive|captive|comes? back",
+   "for": [
+    "\\balive|return|comes? back|\\bsafe|\\bwell\\b|happy|profit|riches"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:return|alive|come)|\\bdead\\b(?![^.;]*alive)|\\bdeath\\b(?![^.;]*alive)|\\bdie|captive|\\bsick|loss|imped|danger|late\\b|delay|imprison",
+    "\\bnot be recovered|can(?:not)? be found.*neither|neither the thief nor the runaway"
+   ]
+  },
+  "prison": {
+   "about": "prison|captiv|\\bbond|fetter|releas|\\bfree",
+   "for": [
+    "\\brelease|liberat|escape|exit|way out|going out|delivers|\\bfree|saves|get out|makes the prisoner escape|not to be sent|not be sent"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?escape|death|perish|\\blong\\b|condemn|detain|punish|\\bloss|remains|consign|torture|^\\W*prisons?\\W*$|heavy|end badly|keeps the prisoner"
+   ]
+  },
+  "child": {
+   "about": "pregnan|conceiv|abort|miscarr|barren|steril|no children|\\bmole\\b",
+   "for": [
+    "pregnant wom[ae]n|wom[ae]n pregnant|(?:wife|she) is pregnant|report of a pregnancy|pregnant (?:woman |wife )?(?:will|delivered)|is true"
+   ],
+   "against": [
+    "(?:false (?:rumour|report)|rumou?r|report)[^.;]*false[^.;]*|false rumou?r[^.;]*|\\bnot pregnant[^.;]*|non-pregnant[^.;]*|barren|steril|miscarr|abort|no children|\\bmole\\b"
+   ]
+  },
+  "news": {
+   "about": "news|letter|messeng|message|rumou?r|report",
+   "for": [
+    "good (?:news|letter|message)|true|joy|happy|pleasant"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:news|letter|true)|\\bbad|false|\\bsad|evil|trifles|lies|delay|death"
+   ]
+  },
+  "friend": {
+   "about": "friend|companion|protector",
+   "for": [
+    "good friend|faithful|true friend|many friends|joy|help|fulfil|obtain|promise.*(?:kept|good)|useful|profit|friendship of|sincere|hope"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:friend|hope|help|true)|false|\\bbad|loss|despair|treacher|few friends|enem|deceit|easily lost|vain|unfaithful|quarrel",
+    "poor (?:and|unprofitable|&)|useless|\\bfew friends|no (?:true )?friends|false friends|easily lost|unprofitable|enemies (?:taken|to be taken) for|reckoning of enemies"
+   ]
+  },
+  "servant": {
+   "about": "servant|slave|maid|famil|flight|\\bfled",
+   "for": [
+    "good servant|faithful|loyal|cheerful|(?<!not )\\buseful|robust|honest servant|without reproach|obedient"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:faith|good)|unfaithful|\\bbad|wicked|lazy|flight|fled|run away|deceit|loss|thie|betray|faithless|sickly|\\billness|not be very",
+    "\\buseless|dishonest"
+   ]
+  },
+  "office": {
+   "about": "office|dignit|honou?r|king|prince|magistra|benefice|rank|lordship|domin",
+   "for": [
+    "\\bhonou?r|dignit|office|promot|favour|magnificent|great|good|lordship|rise|obtain"
+   ],
+   "against": [
+    "(?:not?|never|no means|nor|neither|without|hardly|cannot)\\b[^.;:]{0,28}?(?:honou?r|office|dignit|position)|\\bloss|\\bbad|evil|expel|depos|dishonou?r|poverty|hatred|harm|fall|begg|cheat|false|infam|disgrace|neither"
+   ]
+  },
+  "hope": {
+   "about": "\\bhope|hoped|promis|fulfil|expected",
+   "for": [
+    "good hope|hope is good|hope be also|\\bhope$|(?:fulfil|obtain|attain|effect|outcome|end|finding|desired).*(?:hope|promis|desire)|(?:hope|promis|desire).*(?:fulfil|obtain|effect|its hoped-for end|received)"
+   ],
+   "against": [
+    "hope shall take none|none effect|ambiguous|little fruit|small gains|(?:not?|never|no means|nor|neither|without)\\b[^.;:]{0,28}?(?:hope|fulfil|obtain)|false hope|vain"
+   ]
+  }
+ },
+ "topics": {
+  "branch_0_1": [
+   "marriage"
+  ],
+  "branch_1_4": [
+   "debt"
+  ],
+  "branch_1_5": [
+   "lost_property",
+   "stolen_goods"
+  ],
+  "branch_2_0": [
+   "office"
+  ],
+  "branch_2_1": [
+   "office"
+  ],
+  "branch_2_2": [
+   "business"
+  ],
+  "branch_2_3": [
+   "business_partner"
+  ],
+  "branch_2_4": [
+   "servant"
+  ],
+  "branch_4_1": [
+   "pregnancy"
+  ],
+  "branch_5_1": [
+   "illness"
+  ],
+  "branch_7_0": [
+   "journey"
+  ],
+  "branch_7_1": [
+   "journey"
+  ],
+  "branch_7_2": [
+   "news"
+  ],
+  "branch_8_0": [
+   "friend"
+  ],
+  "branch_8_2": [
+   "friend"
+  ],
+  "branch_9_0": [
+   "court_case"
+  ],
+  "branch_9_3": [
+   "prisoner",
+   "absent"
+  ],
+  "branch_8_3": [
+   "promise"
+  ]
+ },
+ "motion": {
+  "source": "Libro de los juysios de calatarama, in kb/figures.yaml",
+  "in": [
+   "Populus",
+   "Albus",
+   "Conjunctio",
+   "Carcer",
+   "Fortuna Major",
+   "Acquisitio",
+   "Tristitia",
+   "Puella",
+   "Caput Draconis"
+  ],
+  "out": [
+   "Via",
+   "Fortuna Minor",
+   "Amissio",
+   "Laetitia",
+   "Puer",
+   "Rubeus",
+   "Cauda Draconis"
+  ]
+ }
+}

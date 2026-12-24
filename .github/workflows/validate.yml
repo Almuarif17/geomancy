@@ -42,6 +42,11 @@ jobs:
     - name: Coverage scoreboard (kb/coverage.json must be fresh)
       run: python3 library/tools/score_coverage.py --check
 
+    - name: Tellus answers (every chart, every card, results Worker)
+      run: |
+        node tellus/tests/test_judge.cjs
+        node tellus/tests/test_results.mjs
+
     - name: Reader app (routes, citations, preferences, self-containment)
       run: python3 app/test_app.py
 
