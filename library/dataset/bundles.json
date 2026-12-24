@@ -16,7 +16,7 @@
     {
      "path": "library/dataset/index/by_figure.jsonl",
      "bytes": 26476,
-     "sha256": "1f2b5795d67bc315"
+     "sha256": "2dc109e1a36ead40"
     }
    ],
    "bytes": 136098
@@ -39,7 +39,7 @@
     {
      "path": "library/dataset/index/by_figure.jsonl",
      "bytes": 26476,
-     "sha256": "1f2b5795d67bc315"
+     "sha256": "2dc109e1a36ead40"
     },
     {
      "path": "library/dataset/index/by_house.jsonl",
@@ -136,7 +136,7 @@
     {
      "path": "library/dataset/manifest.json",
      "bytes": 4041,
-     "sha256": "4f827a115aa383a0"
+     "sha256": "eb99802d38a47a8a"
     }
    ],
    "bytes": 362780

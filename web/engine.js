@@ -27,8 +27,8 @@
     "Fortuna Minor": [1, 1, 2, 2],
     "Laetitia": [1, 2, 2, 2],
     "Populus": [2, 2, 2, 2],
-    "Puella": [1, 1, 2, 1],
-    "Puer": [1, 2, 1, 1],
+    "Puella": [1, 2, 1, 1],
+    "Puer": [1, 1, 2, 1],
     "Rubeus": [2, 1, 2, 2],
     "Tristitia": [2, 2, 2, 1],
     "Via": [1, 1, 1, 1]

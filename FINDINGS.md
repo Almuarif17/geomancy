@@ -148,10 +148,11 @@ From `kb/priors.json`, `perfection_priors.json`, `calibration.json` (all exact, 
 
 ## 11.
 
-1. **Puer vs Puella pattern.** Britannica's plate and the Golden Dawn table: Puer = 1-2-1-1,
-   Puella = 1-1-2-1. Digital Ambler/Skinner line: the reverse. Everything else about the 16 agrees.
-   Consequence: if you follow the other convention, **only these two labels swap** — the dots, the
-   arithmetic and the derivations are untouched. The engine marks both names with `*`.
+1. **Puer vs Puella pattern.** The Digital Ambler/Skinner line gives Puer = 1-1-2-1 and
+   Puella = 1-2-1-1; Britannica's plate and the Golden Dawn table give the reverse. This build
+   uses the Digital Ambler/Skinner mapping. Everything else about the 16 agrees. If you follow
+   the other convention, **only these two labels swap** — the dots, arithmetic and derivations do
+   not. The engine marks both names with `*`.
 2. **Which planet rules which figure.** The Calatarama's f.5 gives Mars→Rubeus+Puella, Venus→Puer+Amissio,
    Jupiter→Acquisitio+Laetitia+Caput, Saturn→Tristitia+Carcer+Cauda, Mercury→Conjunctio+Populus,
    Moon→Albus+Via, Sun→Fortuna Major+Minor. The modern table differs for Puer/Puella/Populus/Via and
