@@ -1,0 +1,65 @@
+name: Tellus book data
+
+# Once a day: is there a newer records file in the public Drive folder of the corpus? Then build the data of the phone
+# app from it, test it, and open a pull request. After you merge it, every phone with the app loads the new data by
+# itself within three days. Nothing reaches a phone without your merge. No secrets are needed.
+#
+# One setting is needed once: Settings > Actions > General > Workflow permissions >
+# "Allow GitHub Actions to create and approve pull requests".
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: tellus-data
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyyaml
+
+      - name: Look for newer records
+        id: get
+        run: echo "file=$(python3 tellus/tools/fetch_corpus.py "$RUNNER_TEMP")" >> "$GITHUB_OUTPUT"
+
+      - name: Build the book data
+        if: steps.get.outputs.file != ''
+        run: python3 tellus/tools/build_pack.py --records "${{ steps.get.outputs.file }}"
+
+      - name: Techniques, free AI models, version
+        run: |
+          python3 tellus/tools/build_techniques.py
+          python3 tellus/tools/make_app_data.py --models
+
+      - name: Test
+        run: |
+          node tellus/tests/test_judge.cjs
+          node tellus/tests/test_overview.cjs
+          python3 tellus/tests/test_techniques.py
+          python3 tellus/tools/make_app_data.py --check
+          python3 library/tools/check_public_leaks.py
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Nothing new."; exit 0; fi
+          version=$(python3 -c 'import json; d = json.load(open("tellus/app-data.json")); print(d["version"], "from", d["corpus"])')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B tellus-data
+          git commit -am "Tellus book data, version $version"
+          git push --force origin tellus-data
+          gh pr view tellus-data --json state -q .state 2>/dev/null | grep -q OPEN || \
+            gh pr create --head tellus-data --title "New book data for the phone app: version $version" \
+              --body "All tests passed. Please look through the changes in tellus/label-review.csv: 1 is for, -1 is against. Merge when the sides are right. The phones load it by themselves."

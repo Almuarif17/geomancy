@@ -1,0 +1,8 @@
+# The research Worker. Deploy steps are in ../README.md, section "Collecting results".
+name = "tellus-results"
+main = "results.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "RESULTS"
+id = "PASTE_THE_ID_HERE"

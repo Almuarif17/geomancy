@@ -7,9 +7,9 @@ So the repo is now layered, **by file, not by intention** — a layer is enforce
 by two layers.
 
 ```scope
-L1-code=engine/,library/tools/,scripts/,server/,app/,android/,web/,worker/,tools/,data/,examples/,library/schema/,types/,library/dataset/openapi.yaml,registry/,corpus/,.github/,Makefile,SETUP.md
+L1-code=engine/,library/tools/,scripts/,server/,app/,android/,web/,worker/,tools/,data/,examples/,library/schema/,types/,library/dataset/openapi.yaml,registry/,corpus/,.github/,Makefile,SETUP.md,tellus/judge.js,tellus/techniques.js,tellus/overview.js,tellus/app-data.json,tellus/tools/,tellus/tests/,tellus/worker/
 L2-cc0=library/dataset/core_facts.json
-L3-curated=kb/,library/dataset/index/,library/dataset/shards/,library/dataset/tables/,library/dataset/bundles.json,library/dataset/manifest.json,library/dataset/evaluation.json,library/README.md,notes/,docs/,README.md,FINDINGS.md,CHANGELOG.md,PLAN.md,LICENSE-DATA
+L3-curated=kb/,library/dataset/index/,library/dataset/shards/,library/dataset/tables/,library/dataset/bundles.json,library/dataset/manifest.json,library/dataset/evaluation.json,library/README.md,notes/,docs/,README.md,FINDINGS.md,CHANGELOG.md,PLAN.md,LICENSE-DATA,tellus/README.md,tellus/cards.json,tellus/works.json,tellus/labels.json,tellus/label-review.csv,tellus/pack.json,tellus/techniques.json
 ```
 
 | layer | licence | what it is | what you may do |

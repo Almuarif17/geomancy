@@ -1,0 +1,26 @@
+{
+ "format": "tellus.data/1",
+ "version": 1,
+ "corpus": "records-v116-5727",
+ "files": {
+  "pack.json": {
+   "sha256": "b754323fc2cc505f60199f41eb32a9f21e64d974a53ae39a9316acc4db322c32",
+   "bytes": 464380
+  },
+  "techniques.json": {
+   "sha256": "d3e228ef76ca41bf61168083d1556d6e4fd2110346ff9134bfb8d423a935ec96",
+   "bytes": 10251
+  }
+ },
+ "models": [
+  {
+   "id": "upstage/solar-mini-4-5-free"
+  },
+  {
+   "id": "nvidia/nemotron-3.5-super-vl:free",
+   "reasoning": {
+    "enabled": false
+   }
+  }
+ ]
+}

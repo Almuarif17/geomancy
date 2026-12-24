@@ -225,8 +225,8 @@
    "motion": "incoming",
    "pattern": [
     1,
-    1,
     2,
+    1,
     1
    ],
    "points": 5,
@@ -237,8 +237,8 @@
    "motion": "outgoing",
    "pattern": [
     1,
-    2,
     1,
+    2,
     1
    ],
    "points": 5,

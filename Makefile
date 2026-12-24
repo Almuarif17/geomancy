@@ -32,6 +32,11 @@ test:
 	$(PY) engine/test_position_reading.py
 	$(PY) tools/test_overview.py
 	node web/engine.test.js
+	node tellus/tests/test_judge.cjs
+	node tellus/tests/test_overview.cjs
+	$(PY) tellus/tests/test_techniques.py
+	$(PY) tellus/tools/make_app_data.py --check
+	node tellus/tests/test_results.mjs
 	$(PY) library/tools/test_audit_candidate_archive.py
 
 read:

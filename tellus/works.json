@@ -1,0 +1,19 @@
+{
+  "note": "One entry for each book in the corpus. 'voice' groups books that repeat each other: a voice counts once. A work without an entry, or printed from 1930 on, is never put in a pack.",
+  "works": {
+    "fasciculus-geomanticus":       {"short": "Fasciculus", "year": 1704, "voice": "fasciculus"},
+    "fasciculus-liber-secundus":    {"short": "Fasciculus", "year": 1704, "voice": "fasciculus"},
+    "fasciculus-liber-tertius":     {"short": "Fasciculus", "year": 1704, "voice": "fasciculus"},
+    "cattan-geomancy":              {"short": "Cattan", "year": 1591, "voice": "cattan"},
+    "hartmann-astrological-geomancy": {"short": "Hartmann", "year": 1889, "voice": "hartmann"},
+    "heydon-theomagia":             {"short": "Heydon", "year": 1664, "voice": "heydon-salerne"},
+    "salerne-geomance-1687":        {"short": "Salerne", "year": 1687, "voice": "heydon-salerne"},
+    "fr-geomancie-nomancie-1687":   {"short": "Salerne", "year": 1687, "voice": "heydon-salerne"},
+    "case-angelical-guide-1697":    {"short": "Case", "year": 1697, "voice": "case"},
+    "geber-geomantia-1552":         {"short": "Geber", "year": 1552, "voice": "geber"},
+    "vollenkommene-geomantia-1704": {"short": "Vollkommene Geomantia", "year": 1704, "voice": "vollkommene"},
+    "agrippa-occult-philosophy":    {"short": "Agrippa", "year": 1651, "voice": "agrippa"},
+    "punctiren-1728":               {"short": "Punctiren", "year": 1728, "voice": "punctiren"},
+    "latin-geomantia-tracts":       {"short": "Latin tracts", "year": 1704, "voice": "latin-tracts"}
+  }
+}

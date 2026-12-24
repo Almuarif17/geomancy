@@ -243,7 +243,7 @@ figures:
       note: "among the worst, with Rubea and Cola del Dragon [CAL]"
 
   Puer:
-    pattern: [1,2,1,1]
+    pattern: [1,1,2,1]
     points: 5
     arabic: {name: "Farih", gloss: "Joy"}                 # [DA]
     ifa_odu: "Ogunda"
@@ -269,7 +269,7 @@ figures:
       peoples: "Moors"
 
   Puella:
-    pattern: [1,1,2,1]
+    pattern: [1,2,1,1]
     points: 5
     arabic: {name: "al-naqi", gloss: "the Pure"}          # [DA]
     ifa_odu: "Otun"
@@ -358,11 +358,11 @@ planet_attribution_conflict:
 
 # ---- a real conflict in the sources, not an error to hide -------------------------------
 # Puer / Puella are the only pair whose dot pattern the authorities disagree about.
-#   Britannica's plate and the Golden Dawn table:  Puer = 1-2-1-1,  Puella = 1-1-2-1   <- used here
-#   Digital Ambler (binary table, Skinner line):  Puer = 1-1-2-1,  Puella = 1-2-1-1
+#   Digital Ambler (binary table, Skinner line):  Puer = 1-1-2-1,  Puella = 1-2-1-1   <- used here
+#   Britannica's plate and the Golden Dawn table:  Puer = 1-2-1-1,  Puella = 1-1-2-1
 # Everything else agrees. Consequence: if you follow the other convention, only these two NAMES
 # swap in any reading - the dots, the arithmetic and the derivations are identical. The engine
-# prints both when it names these two figures so a reading cannot silently mislead.
+# surfaces both conventions whenever it names either figure so a reading cannot silently mislead.
 naming_conflict:
   pair: [Puer, Puella]
   note: "dots are certain; the label attached to them is not. Verify against the tradition you work in."

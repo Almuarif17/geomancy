@@ -19,13 +19,14 @@ binding = "OVERVIEW_KV"
 id = "REPLACE_ME_AFTER_KV_NAMESPACE_CREATE"
 
 # Workers AI binding — free tier, 10,000 neurons/day, inputs not used for training.
-ai_bindings = [{ binding = "AI" }]
+[ai]
+binding = "AI"
 
 [vars]
 ALLOWED_ORIGIN = "*"          # tighten to your app origin in production, e.g. https://almuarif17.github.io
 MAX_PER_CAST = "2"            # generations allowed per cast before it is locked to its cached overview
 MAX_PER_WEEK = "7"            # global generation budget per ISO week (resets Monday 00:00 UTC)
-OVERVIEW_MODEL = "@cf/meta/llama-3.3-70b-instruct"
+OVERVIEW_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_WORDS = "2200"        # ~3-5 pages
 SINGLE_SHOT_BUDGET = "24000"  # packs smaller than this skip the map pass
