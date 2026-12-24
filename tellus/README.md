@@ -1,7 +1,8 @@
 # tellus/ — answers from the books, for the phone app
 
 This folder turns the corpus into one file that the app Tellus Atelier carries inside it, and holds the code that
-answers a question from it. Nothing here needs internet or an AI.
+answers a question from it. The answer needs no internet and no AI. The overview works without them too; an AI only
+writes it as a flowing text.
 
 | File | What it is | Who changes it |
 |---|---|---|
@@ -10,21 +11,44 @@ answers a question from it. Nothing here needs internet or an AI.
 | `labels.json` | Corrections: passages where the words alone gave the wrong side. | by hand |
 | `label-review.csv` | Every passage and its side, for a person to read. | made by the builder |
 | `pack.json` | The file the app carries. | made by the builder |
+| `techniques.json` | Small tables from `kb/` for the other techniques. | made by `tools/build_techniques.py` |
+| `techniques.js` | Witnesses, Judge and Reconciler, bonds, passed figures, way of the points, hidden factor, Part of Fortune, timing, the thing described. Gives the same results as `engine/deep_read.py`. | by hand |
+| `overview.js` | Joins the answer, the techniques and the books into numbered facts, writes the plain overview, makes the request for an AI, and checks every sentence that comes back. | by hand |
+| `app-data.json` | Version, fingerprints and the list of free AI models. The app reads this file first. | made by `tools/make_app_data.py` |
 | `judge.js` | Finds the card, reads the houses, counts the books, gives the reasons. Used in the app without change. | by hand |
 | `worker/` | Receives results that users agree to share. | by hand |
 | `tools/results_report.py` | Compares what the books said with what happened. | by hand |
 
-## When the corpus grows
+## How new data reaches the phones
+
+1. You put a new `records-vNNN-NNNN.jsonl` into the corpus folder on Drive. The folder must stay shared with everyone
+   who has the link.
+2. Once a day the workflow `Tellus book data` looks there. It builds the data, tests it and opens a pull request.
+3. You look at the changed lines in `label-review.csv` and merge.
+4. Every phone looks at `app-data.json` every three days. When the version is higher, it loads `pack.json` and
+   `techniques.json`, checks the fingerprints, tries one chart and then uses them. Without internet it keeps the old data.
+
+Only data goes this way, never program code. A change in `judge.js`, `techniques.js` or `overview.js` needs a new app.
+
+## The overview by an AI
+
+The app sends the numbered facts to a free model of Kilo, without a key, after the user agrees. `app-data.json` names the
+models in the order of trial. Free models come and go: run `python3 tellus/tools/make_app_data.py --models`, or edit
+`MODELS` in that file; the phones follow. The app checks each sentence of the reply: a figure in the wrong house, a source
+that does not exist, and talk of death on a health question are taken out. The check of houses knows English names only.
+
+## When the corpus grows, by hand
 
 ```bash
 cd tellus
 python3 tools/build_pack.py --records /path/to/records-NEWEST.jsonl   # Drive folder of the corpus
+python3 tools/make_app_data.py --models
 node tests/test_judge.cjs
+node tests/test_overview.cjs
 ```
 
-The builder stops if `labels.json` or `cards.json` names something that is no longer in the corpus. Then give
-`judge.js` and `pack.json` to the app side: they go into `web/upgrade/` of the app project. The records file itself
-stays out of this repository.
+The builder stops if `labels.json` or `cards.json` names something that is no longer in the corpus. The records
+file itself stays out of this repository.
 
 ## When a passage has the wrong side
 
