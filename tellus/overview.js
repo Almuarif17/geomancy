@@ -46,7 +46,7 @@
 
       /* 1. The answer, counted by the judge. */
       put("answer", answer.card ? `${answer.headline} ${answer.detail}` : `No question type of the books fits this question, so the books give no yes or no. The question belongs to house ${ROMAN[qh - 1]}, where ${named(names[qh - 1])} stands.`, "count of the books");
-      if (answer.voices.length) put("answer", "Each book has one voice: " + answer.voices.map((v) => `${v.book} ${{ for: "leans yes", against: "leans no", divided: "is divided" }[v.side]}`).join("; ") + ".", "count of the books");
+      if (answer.voices.length) put("answer", "Each book has one voice: " + answer.voices.map((v) => `${v.book} ${(/ and /.test(v.book) ? { for: "lean yes", against: "lean no", divided: "are divided" } : { for: "leans yes", against: "leans no", divided: "is divided" })[v.side]}`).join("; ") + ".", "count of the books");
       for (const role of answer.roles) for (const h of answer.card ? role.houses : [])
         put("answer", `${role.name}${role.decides ? " (this decides the question)" : ""}: ${named(h.figure)} in house ${h.roman}.${h.also.length ? ` ${h.figure} stands also in ${list(h.also.map((x) => "house " + ROMAN[x - 1]))}.` : ""}`, "rule of the Fasciculus, 1704");
       if (answer.care) put("caution", answer.care, "Tellus");
