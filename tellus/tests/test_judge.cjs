@@ -70,4 +70,15 @@ for (const v of r.voices) assert.equal(r.voices.filter((x) => x.voice === v.voic
 
 /* 5. Names follow the 4 December decision: Puer 1-1-2-1, Puella 1-2-1-1. */
 assert.deepEqual(engine.FIG.Puer, [1, 1, 2, 1], "merge arena/b8b3bd19-geomancy first: Puer and Puella are still swapped");
+
+/* 6. Old lines about suicide keep their vote and their source, but their words are never shown. */
+let hidden = 0;
+for (let h = 1; h <= 12; h++) for (const figure of Object.keys(engine.FIG)) {
+  const row = Array.from({ length: 12 }, () => figure);
+  for (const p of [judge.look(row, h).says, ...judge.cards.map((c) => judge.read(row, c.id).says)].flat()) {
+    if (/Tellus does not show its words/.test(p.text)) hidden++;
+    else assert(!/suicid|kill themselves|hands? (up)?on themselves/i.test(p.text), p.id);
+  }
+}
+assert(hidden > 0);
 console.log("PASS judge");

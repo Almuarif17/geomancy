@@ -22,6 +22,10 @@
   const sign = (n) => (n > 0) - (n < 0);
   const plain = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘`]/g, "'");
 
+  /* A few old lines speak of suicide. The book keeps its vote and its source, but the words are not shown. */
+  const SELF_HARM = /suicid|(kill|hang|drown|poison|destroy|murder)\w* (him|her|them|one|your|my)-?sel(f|ves)|hands? (up)?on (him|her|them)sel(f|ves)|take\w* (his|her|their) own li(f|v)e/i;
+  const HIDDEN = "This passage speaks of suicide. Tellus does not show its words here.";
+
   return function TellusJudge(pack) {
     if (!pack || pack.format !== "tellus.pack/1") throw new Error("This is not a Tellus pack.");
     const cards = new Map(pack.cards.map((c) => [c.id, c]));
@@ -78,7 +82,7 @@
           if (seen.has(key)) continue;
           seen.add(key);
           out.push({ id: e.id, book: b.short, year: b.year, voice: b.voice, figure: e.f, house, roman: ROMAN[house - 1],
-            text: text.charAt(0).toUpperCase() + text.slice(1), lean: subject ? lean : 0 });
+            text: SELF_HARM.test(text) ? HIDDEN : text.charAt(0).toUpperCase() + text.slice(1), lean: subject ? lean : 0 });
         }
       }
       return out;
@@ -167,7 +171,7 @@
     /* The two or three points to show first: rules that were met, then the strongest passages of each side. */
     function main(reading, n) {
       const wanted = reading.side === "against" ? [-1, 1] : [1, -1];
-      const grim = (p) => /death|\bdie|\bdead|corpse|grave\b/i.test(p.text); // kept in the full list, not put first
+      const grim = (p) => /suicid|death|\bdie|\bdead|corpse|grave\b/i.test(p.text); // kept in the full list, not put first
       const counted = reading.says.filter((p) => p.counts);
       const calm = counted.filter((p) => !grim(p)), has = (list) => list.some((p) => p.lean === wanted[0]);
       const list = reading.quiet || has(calm) || !has(counted) ? calm : counted; // but an answer always shows its reason
