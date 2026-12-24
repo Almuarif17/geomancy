@@ -15,6 +15,7 @@ writes it as a flowing text.
 | `techniques.js` | Witnesses, Judge and Reconciler, bonds, passed figures, way of the points, hidden factor, Part of Fortune, timing, the thing described. Gives the same results as `engine/deep_read.py`. | by hand |
 | `overview.js` | Joins the answer, the techniques and the books into numbered facts, writes the plain overview, makes the request for an AI, and checks every sentence that comes back. | by hand |
 | `app-data.json` | Version, fingerprints and the list of free AI models. The app reads this file first. | made by `tools/make_app_data.py` |
+| `app-update.json` | The newest app version and the page to get it from. The app only tells the user; it never installs anything. | by hand, for each new app |
 | `judge.js` | Finds the card, reads the houses, counts the books, gives the reasons. Used in the app without change. | by hand |
 | `worker/` | Receives results that users agree to share. | by hand |
 | `tools/results_report.py` | Compares what the books said with what happened. | by hand |
@@ -90,3 +91,9 @@ Never commit the downloaded results.
   902 (all `C-FASCICULUS-1704-`). Three rules on stolen goods are only in the Latin of 1594 and 1613, not in their
   translation. Check these against the page images.
 - The Hausa words in the cards need a native reader.
+
+## When there is a new app
+
+1. In GitHub, open Releases and make a new release for the app alone. Its tag is `app-` and the version, for example `app-0.6.1`. Do not begin the tag with `v`: that starts the build of the old test app. Untick "Set as the latest release", and attach the signed APK.
+2. In `app-update.json`, raise `code` to the `versionCode` of the new app. Change `name` and `note`. Put the address of the new release in `page`, not the list of all releases: the releases of the library contain another, older app. `page` must start with `https://github.com/Almuarif17/` or `https://drive.google.com/`; the app refuses any other address.
+3. Merge it. Phones look once in three days, and at once when the user presses "Look for a new version".
