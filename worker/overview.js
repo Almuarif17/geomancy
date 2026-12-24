@@ -336,7 +336,7 @@ async function callOpenAI(base, key, model, system, user, timeoutMs, retries) {
 async function callAI(env, system, user, timeoutMs) {
   if (env.AI) {
     try {
-      const model = env.OVERVIEW_MODEL || "@cf/meta/llama-3.3-70b-instruct";
+      const model = env.OVERVIEW_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
       const res = await env.AI.run(model, {
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
         stream: false,
