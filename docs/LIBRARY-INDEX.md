@@ -15,7 +15,8 @@ only through the owner's own sign-in or file choice.
   Assets: hau.onnx, yor.onnx, ig.onnx, ara.onnx, fra.onnx
   (Meta MMS voices, CC BY-NC 4.0). Exact sizes and SHA-256 are pinned in
   the app (Reader.java) and in MANIFEST-sha256.txt on Drive.
-- Development branch: tellus-app-notice.
+- Session branch: `arena/00a1946c-geomancy` (this index committed there
+  as 4e41fa9a5a169c8ec3caf177973c96ecde6f2b83).
 
 ## Google Drive — owner's folders
 
@@ -27,8 +28,8 @@ only through the owner's own sign-in or file choice.
   desktop starter pack v2 zip, and the "READ FIRST" documents.
 - "2 - App side" (current app files)
   https://drive.google.com/drive/folders/1E7ytR8OfxJFs-cDSruew3U6UaQrd2Y7C
-  Contains: Tellus-Atelier-1.0.2.apk, Tellus-Trial-1.0.2.apk,
-  Tellus-Atelier-source-1.0.2.zip, READ FIRST - App side.docx.
+  Contains: Tellus-Atelier-1.0.4.apk, Tellus-Trial-1.0.4.apk,
+  Tellus-Atelier-source-1.0.4.zip, READ FIRST - App side.docx.
   Superseded versions are kept in "Old - version …" folders beside it.
 
 ## Inside the app (offline, no download)
@@ -68,6 +69,9 @@ about the owner's casts is sent to GitHub or to the maker.
   assistance sequence, Judge/Reconciler finality protocol, or
   renovation/opening/closing technique was found. Details:
   TELLUS-APP-HANDOFF-UPDATE.md in this folder.
-- docs/LIBRARY-INDEX.md is not yet committed on GitHub (branch
-  decision pending), and library/TELLUS-TECHNIQUES-INVENTORY.md is
-  not yet in Drive — the helper was asked to upload it here.
+- docs/LIBRARY-INDEX.md is committed on GitHub branch
+  `arena/00a1946c-geomancy` (4e41fa9a5a169c8ec3caf177973c96ecde6f2b83);
+  this Drive text is the corrected source for the follow-up commit.
+- TELLUS-TECHNIQUES-INVENTORY.md is now in this Drive folder
+  (ID 1Fvl2DUhmm6dkw95Ka0CW0hWS6k1_65FQ, 40,466 bytes). It is kept
+  on Drive only, not committed to the repository.
