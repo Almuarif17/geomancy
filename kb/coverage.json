@@ -37,10 +37,10 @@
       "weight": 0.05
     },
     "outcomes": {
-      "achieved": 0.3667,
-      "count": 22,
+      "achieved": 0.6333,
+      "count": 38,
       "next_command": "python3 scripts/build_question_inventory.py",
-      "ratio": 0.3667,
+      "ratio": 0.6333,
       "remedy": "Grow the question inventory from 22 to 60 routings using the Catalan and Castilian lists already in kb/.",
       "target": 60,
       "weight": 0.14
@@ -106,9 +106,9 @@
   "ranked_moves": [
     "cross_work_keys",
     "lataille_cells",
-    "outcomes",
     "works_contributing",
     "figures_with_attributes",
+    "outcomes",
     "rule_cases_proof",
     "quotable_rows",
     "techniques_implemented",
@@ -126,6 +126,6 @@
     "works_registered": 23
   },
   "schema": "geomancy-coverage/1",
-  "score_of_100": 51.2,
+  "score_of_100": 54.9,
   "weights_sum": 1.0
 }

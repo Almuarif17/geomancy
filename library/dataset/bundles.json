@@ -10,8 +10,8 @@
    "resolved": [
     {
      "path": "library/dataset/index/by_outcome.jsonl",
-     "bytes": 109622,
-     "sha256": "2f98bbfff68980bb"
+     "bytes": 181045,
+     "sha256": "eed76109218ab0a9"
     },
     {
      "path": "library/dataset/index/by_figure.jsonl",
@@ -19,7 +19,7 @@
      "sha256": "2dc109e1a36ead40"
     }
    ],
-   "bytes": 136098
+   "bytes": 207521
   },
   "reading": {
    "files": [
@@ -33,8 +33,8 @@
    "resolved": [
     {
      "path": "library/dataset/index/by_outcome.jsonl",
-     "bytes": 109622,
-     "sha256": "2f98bbfff68980bb"
+     "bytes": 181045,
+     "sha256": "eed76109218ab0a9"
     },
     {
      "path": "library/dataset/index/by_figure.jsonl",
@@ -43,8 +43,8 @@
     },
     {
      "path": "library/dataset/index/by_house.jsonl",
-     "bytes": 38136,
-     "sha256": "1eff8ccedb4b9191"
+     "bytes": 38452,
+     "sha256": "99e5c4036944f057"
     },
     {
      "path": "library/dataset/shards/rules.jsonl",
@@ -62,7 +62,7 @@
      "sha256": "4e98c31d5cb446c2"
     }
    ],
-   "bytes": 225554
+   "bytes": 297293
   },
   "verdict": {
    "files": [
@@ -72,8 +72,8 @@
    "resolved": [
     {
      "path": "library/dataset/index/by_house.jsonl",
-     "bytes": 38136,
-     "sha256": "1eff8ccedb4b9191"
+     "bytes": 38452,
+     "sha256": "99e5c4036944f057"
     },
     {
      "path": "library/dataset/shards/passages.jsonl",
@@ -81,7 +81,7 @@
      "sha256": "63ab1a2d2ffd99ee"
     }
    ],
-   "bytes": 370924
+   "bytes": 371240
   },
   "topics": {
    "files": [
@@ -90,11 +90,11 @@
    "resolved": [
     {
      "path": "library/dataset/index/by_outcome.jsonl",
-     "bytes": 109622,
-     "sha256": "2f98bbfff68980bb"
+     "bytes": 181045,
+     "sha256": "eed76109218ab0a9"
     }
    ],
-   "bytes": 109622
+   "bytes": 181045
   },
   "search": {
    "files": [
@@ -136,7 +136,7 @@
     {
      "path": "library/dataset/manifest.json",
      "bytes": 4041,
-     "sha256": "eb99802d38a47a8a"
+     "sha256": "88e4592204c959e5"
     }
    ],
    "bytes": 362780
